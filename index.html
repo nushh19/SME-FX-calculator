@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Know Your FX Exposure</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red:         #1E3A8A;
+  --red-dark:    #1E40AF;
+  --red-deeper:  #1E3A8A;
+  --red-tint:    #EFF6FF;
+  --red-soft:    #DBEAFE;
+  --black:       #0F0F0F;
+  --charcoal:    #1E1E1E;
+  --ink:         #2D2D2D;
+  --grey-dark:   #4A4A4A;
+  --grey-mid:    #767676;
+  --grey-light:  #B8B8B8;
+  --grey-pale:   #F0F0F0;
+  --off-white:   #FAFAFA;
+  --white:       #FFFFFF;
+  --gold:        #B8860B;
+  --gold-light:  #FDF6E3;
+
+  --success-bg:    #E8F5EE;
+  --success-text:  #0E5C30;
+  --success-bdr:   #22C55E;
+  --warn-bg:       #FFF7E6;
+  --warn-text:     #854D0E;
+  --warn-bdr:      #F59E0B;
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'DM Sans', -apple-system, sans-serif;
+  --r:  8px;
+  --rl: 12px;
+  --rx: 16px;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--off-white);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+/* ─── HEADER ─────────────────────────────────── */
+.header-shell { background: var(--white); }
+.header-accent { height: 5px; background: var(--red); }
+.header-inner {
+  max-width: 960px; margin: 0 auto;
+  padding: 20px 32px 18px;
+  display: flex; align-items: center; gap: 20px;
+}
+.bm-mark {
+  width: 48px; height: 48px; flex-shrink: 0;
+  background: var(--red); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+}
+.bm-mark svg { width: 28px; height: 28px; }
+.bm-name { font-family: var(--font-body); font-weight: 600; font-size: 20px; color: var(--ink); letter-spacing: .01em; }
+.bm-name-ar { font-size: 13px; color: var(--grey-mid); margin-top: 1px; font-weight: 300; }
+.hdr-sep { width: 1px; height: 42px; background: #DDD; }
+.hdr-tagline { color: var(--grey-mid); font-size: 13px; font-weight: 300; line-height: 1.4; }
+.hdr-tagline strong { color: var(--ink); font-weight: 500; font-size: 15px; display: block; margin-bottom: 2px; }
+
+/* ─── HERO ────────────────────────────────────── */
+.hero {
+  background: var(--white);
+  padding: 48px 32px 40px;
+  border-bottom: 3px solid var(--red);
+  border-top: 1px solid #EEE;
+}
+.hero-inner { max-width: 960px; margin: 0 auto; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--red); margin-bottom: 16px;
+}
+.hero-eyebrow::before { content: ''; width: 20px; height: 2px; background: var(--red); display: block; }
+.hero h1 {
+  font-family: var(--font-display); font-size: 42px; font-weight: 900; line-height: 1.1;
+  color: var(--ink); margin-bottom: 14px; max-width: 640px;
+}
+.hero h1 span { color: var(--red); }
+.hero p { font-size: 15px; color: var(--grey-dark); font-weight: 300; max-width: 520px; line-height: 1.7; }
+
+/* ─── PAGE ────────────────────────────────────── */
+.page { max-width: 960px; margin: 0 auto; padding: 32px 32px 80px; }
+
+/* ─── SECTION HEADERS ─────────────────────────── */
+.sec-label {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--red); margin-bottom: 16px;
+}
+.sec-label::after { content: ''; flex: 1; height: 1px; background: var(--red-soft); }
+
+/* ─── CARDS ───────────────────────────────────── */
+.card {
+  background: var(--white);
+  border: 1px solid #E5E5E5;
+  border-radius: var(--rx);
+  padding: 28px 30px;
+  margin-bottom: 20px;
+  transition: box-shadow .2s;
+}
+.card:hover { box-shadow: 0 4px 24px rgba(200,16,46,.06); }
+
+/* ─── FOtreasury dealing desk ────────────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+@media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--grey-mid);
+}
+input[type=number], select {
+  padding: 11px 14px;
+  font-size: 14px; font-family: var(--font-body);
+  color: var(--ink); background: var(--off-white);
+  border: 1.5px solid #E0E0E0; border-radius: var(--r);
+  outline: none; appearance: none;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+input:focus, select:focus {
+  border-color: var(--red); background: var(--white);
+  box-shadow: 0 0 0 3px rgba(200,16,46,.08);
+}
+input::placeholder { color: var(--grey-light); }
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 13px center; padding-right: 36px;
+}
+
+/* ─── PAIN BANNER ─────────────────────────────── */
+.pain-banner {
+  background: var(--white); border-radius: var(--rl); border: 1px solid #E5E5E5;
+  padding: 28px 32px; margin-bottom: 20px;
+  border-left: 5px solid var(--red); position: relative; overflow: hidden;
+}
+.pain-banner::after {
+  content: ''; position: absolute; right: -30px; top: -30px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,16,46,.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.pain-banner .pain-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--red); margin-bottom: 12px;
+}
+.pain-banner .pain-headline {
+  font-family: var(--font-display); font-size: 26px; font-weight: 700;
+  color: var(--ink); line-height: 1.25; margin-bottom: 10px;
+}
+.pain-banner.pb-green .pain-headline span { color: var(--success-text); }
+.pain-banner.pb-warn  .pain-headline span { color: #92400E; }
+.pain-banner.pb-red   .pain-headline span { color: var(--red); }
+.pain-banner .pain-sub { font-size: 14px; color: var(--grey-dark); font-weight: 300; line-height: 1.6; }
+.pain-banner .pain-sub strong { color: var(--ink); font-weight: 500; }
+
+/* ─── METRICS ─────────────────────────────────── */
+.metric-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 20px; }
+@media (max-width: 640px) { .metric-row { grid-template-columns: 1fr; } }
+.metric {
+  border-radius: var(--r); padding: 18px 20px;
+  background: var(--off-white);
+  border-top: 3px solid transparent;
+  transition: transform .15s;
+}
+.metric:hover { transform: translateY(-2px); }
+.metric.danger { border-top-color: var(--red); }
+.metric.warn   { border-top-color: var(--gold); }
+.metric.ok     { border-top-color: var(--success-bdr); }
+.metric .m-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--grey-mid); margin-bottom: 6px; }
+.metric .m-val { font-size: 26px; font-weight: 600; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.metric .m-sub { font-size: 12px; color: var(--grey-mid); margin-top: 5px; }
+.metric .m-badge {
+  display: inline-block; margin-top: 8px;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  padding: 3px 10px; border-radius: 20px;
+}
+.metric .m-badge.bad   { background: var(--red-tint);    color: var(--red-dark); }
+.metric .m-badge.warn  { background: var(--gold-light);  color: var(--gold); }
+.metric .m-badge.good  { background: var(--success-bg);  color: var(--success-text); }
+
+/* ─── RISK BAR ────────────────────────────────── */
+.risk-section { margin-bottom: 22px; }
+.risk-hdr { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.risk-hdr span { font-size: 13px; color: var(--grey-dark); }
+.risk-hdr strong { font-size: 15px; font-weight: 600; color: var(--ink); }
+.risk-track { height: 14px; background: var(--grey-pale); border-radius: 7px; overflow: hidden; }
+.risk-fill  { height: 14px; border-radius: 7px; transition: width .6s cubic-bezier(.4,0,.2,1), background-color .4s; }
+.risk-legend { display: flex; justify-content: space-between; font-size: 11px; color: var(--grey-light); margin-top: 5px; }
+
+/* ─── VERDICT ─────────────────────────────────── */
+.verdict-box {
+  border-radius: var(--r); padding: 20px 22px; margin-top: 18px;
+}
+.verdict-box.vb-red   { background: var(--red-tint);    border: 1px solid var(--red-soft); }
+.verdict-box.vb-warn  { background: var(--warn-bg);     border: 1px solid #FDE68A; }
+.verdict-box.vb-green { background: var(--success-bg);  border: 1px solid #BBF7D0; }
+.verdict-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.vb-red   .verdict-title { color: var(--red); }
+.vb-warn  .verdict-title { color: var(--warn-text); }
+.vb-green .verdict-title { color: var(--success-text); }
+.verdict-text { font-size: 14px; font-weight: 400; line-height: 1.65; color: var(--ink); }
+.verdict-text strong { font-weight: 600; }
+
+/* ─── SCENARIO TABLE ──────────────────────────── */
+.divider { height: 1px; background: var(--grey-pale); margin: 24px 0; }
+.sub-hd { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--grey-mid); margin-bottom: 14px; }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+thead { background: var(--red); }
+thead th { padding: 11px 14px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--white); }
+thead th:first-child { border-radius: var(--r) 0 0 var(--r); }
+thead th:last-child  { border-radius: 0 var(--r) var(--r) 0; }
+tbody tr { border-bottom: 1px solid #F5F5F5; transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--off-white); }
+tbody td { padding: 11px 14px; vertical-align: middle; }
+.worst-row td { background: var(--red-tint) !important; }
+.worst-row td:first-child { border-left: 3px solid var(--red); }
+.best-row td { background: var(--success-bg) !important; }
+.best-row td:first-child { border-left: 3px solid var(--success-bdr); }
+
+/* ─── BADGES ──────────────────────────────────── */
+.badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+.b-ok  { background: var(--success-bg); color: var(--success-text); }
+.b-warn{ background: var(--warn-bg);    color: var(--warn-text); }
+.b-bad { background: var(--red-tint);   color: var(--red); }
+.b-neu { background: var(--grey-pale);  color: var(--grey-mid); }
+
+/* ─── DECISION SECTION ────────────────────────── */
+.decision-card {
+  background: var(--white); border-radius: var(--rx); border: 1px solid #E5E5E5;
+  padding: 0; overflow: hidden; margin-bottom: 20px;
+}
+.decision-header {
+  background: var(--red); padding: 18px 28px;
+  display: flex; align-items: center; gap: 12px;
+}
+.decision-header .dh-icon { font-size: 20px; }
+.decision-header .dh-title { font-size: 16px; font-weight: 600; color: var(--white); }
+.decision-header .dh-sub   { font-size: 13px; color: rgba(255,255,255,.75); margin-top: 1px; }
+.decision-body { padding: 24px 28px; }
+
+.directive {
+  background: var(--off-white); border-radius: var(--r);
+  border-left: 4px solid var(--red);
+  padding: 16px 18px; margin-bottom: 12px;
+}
+.directive .dir-head { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.directive .dir-head .dir-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  background: var(--red); color: white; padding: 2px 8px; border-radius: 4px;
+}
+.directive .dir-body { font-size: 13px; color: var(--grey-dark); line-height: 1.6; }
+.directive .dir-body strong { color: var(--ink); font-weight: 500; }
+
+.directive.green { border-left-color: var(--success-bdr); }
+.directive.green .dir-head .dir-tag { background: var(--success-bdr); }
+.directive.amber { border-left-color: var(--gold); }
+.directive.amber .dir-head .dir-tag { background: var(--gold); }
+
+/* ─── SLIDER ──────────────────────────────────── */
+.slider-wrap { margin: 8px 0 16px; }
+.slider-top { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+.slider-top label { font-size: 13px; color: var(--grey-dark); white-space: nowrap; }
+input[type=range] {
+  flex: 1; height: 6px; cursor: pointer; accent-color: var(--red);
+  background: transparent; border: none; box-shadow: none; padding: 0;
+}
+.slider-pct { font-size: 22px; font-weight: 700; color: var(--red); min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.saving-panel {
+  background: var(--off-white); border-radius: var(--r); padding: 16px 20px;
+  font-size: 13px; color: var(--grey-dark); line-height: 1.8;
+}
+.saving-panel strong { color: var(--ink); font-weight: 600; }
+.saving-highlight { color: var(--success-text); font-weight: 700; font-size: 15px; }
+
+/* ─── STEPS ───────────────────────────────────── */
+.steps { list-style: none; }
+.step-item {
+  display: flex; gap: 18px; align-items: flex-start;
+  padding: 16px 0; border-bottom: 1px solid var(--grey-pale);
+}
+.step-item:last-child { border-bottom: none; }
+.step-num {
+  width: 30px; height: 30px; min-width: 30px;
+  background: var(--red); color: white;
+  border-radius: 50%; font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-content .step-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.step-content .step-body  { font-size: 13px; color: var(--grey-dark); line-height: 1.6; }
+
+/* ─── EXPLAINER ───────────────────────────────── */
+.explainer-shell {
+  background: var(--white); border: 1px solid #E5E5E5;
+  border-radius: var(--rx); overflow: hidden; margin-bottom: 20px;
+}
+.explainer-tabs { display: flex; border-bottom: 1px solid var(--grey-pale); }
+.etab {
+  padding: 14px 22px; font-size: 13px; font-weight: 500; cursor: pointer;
+  color: var(--grey-mid); border-bottom: 3px solid transparent; margin-bottom: -1px;
+  transition: color .15s, border-color .15s; user-select: none;
+}
+.etab.active { color: var(--red); border-bottom-color: var(--red); }
+.etab:hover:not(.active) { color: var(--ink); }
+.etab-panel { display: none; padding: 24px 28px; }
+.etab-panel.active { display: block; }
+.etab-panel p { font-size: 14px; color: var(--grey-dark); line-height: 1.8; margin-bottom: 14px; }
+.etab-panel p:last-child { margin-bottom: 0; }
+.etab-panel strong { color: var(--ink); font-weight: 600; }
+.hl { background: var(--red); color: white; border-radius: 3px; padding: 1px 5px; font-weight: 700; }
+.note-box { background: var(--gold-light); border-left: 3px solid var(--gold); border-radius: 0 var(--r) var(--r) 0; padding: 12px 16px; margin-top: 14px; font-size: 13px; color: var(--grey-dark); line-height: 1.6; }
+
+/* ─── FOOTER ──────────────────────────────────── */
+.footer-bar { height: 4px; background: var(--red); }
+.footer-inner { max-width: 960px; margin: 0 auto; padding: 24px 32px 32px; display: flex; gap: 18px; align-items: flex-start; }
+.footer-bm-mark { width: 36px; height: 36px; background: var(--red); border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+.footer-bm-mark svg { width: 22px; height: 22px; }
+.footer-text { font-size: 12px; color: var(--grey-mid); line-height: 1.65; }
+.footer-text strong { color: var(--grey-dark); }
+
+/* ─── USD INFO ─────────────────────────────────── */
+.info-pill {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: var(--r);
+  padding: 14px 16px; margin-bottom: 18px; font-size: 13px; line-height: 1.6; color: #1E40AF;
+}
+.info-pill .ip-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+/* ─── MULTI-CURRENCY BLOCK ─────────────────────── */
+.mc-block {
+  background: var(--off-white); border-radius: var(--rl);
+  border: 1px solid #E5E5E5; margin-bottom: 16px; overflow: hidden;
+}
+.mc-row-header {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--red-tint); border-bottom: 1px solid var(--red-soft);
+  padding: 10px 16px;
+}
+.mc-row-label { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--red-dark); }
+.mc-remove-btn {
+  background: none; border: 1px solid var(--red-soft); border-radius: 4px;
+  color: var(--red); font-size: 13px; font-weight: 700; cursor: pointer;
+  padding: 2px 10px; line-height: 1.6; transition: background .15s;
+}
+.mc-remove-btn:hover { background: var(--red); color: white; }
+.mc-row-fields {
+  display: grid; grid-template-columns: 1.4fr 1.2fr 1.2fr 1.1fr; gap: 14px;
+  padding: 16px;
+}
+@media (max-width: 700px) { .mc-row-fields { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .mc-row-fields { grid-template-columns: 1fr; } }
+.add-currency-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: none; border: 1.5px dashed var(--red-soft);
+  border-radius: var(--r); padding: 11px 18px;
+  font-size: 13px; font-weight: 600; color: var(--red);
+  cursor: pointer; transition: background .15s, border-color .15s;
+  width: 100%; margin-bottom: 18px;
+}
+.add-currency-btn:hover { background: var(--red-tint); border-color: var(--red); }
+.add-currency-btn svg { flex-shrink: 0; }
+
+/* ─── CURRENCY BREAKDOWN TABLE ─────────────────── */
+.ccy-breakdown { margin-top: 18px; }
+.ccy-breakdown .sub-hd { margin-bottom: 10px; }
+
+/* ─── SPOT RATE INPUT (per row — kept inline) ──── */
+.spot-rate-sub { font-size: 11px; color: var(--grey-mid); margin-top: 3px; }
+.spot-rate-sub.has-value { color: var(--success-text); font-weight: 600; }
+
+/* ─── SPOT RATE SCENARIO TABLE ─────────────────── */
+.spot-scenario-section { margin-top: 22px; }
+.spot-scenario-header {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--red-tint); border: 1px solid var(--red-soft);
+  border-radius: var(--r) var(--r) 0 0; padding: 12px 16px;
+}
+.spot-scenario-header .ssh-title { font-size: 13px; font-weight: 700; color: var(--red-dark); }
+.spot-scenario-header .ssh-rate { font-size: 12px; color: var(--grey-mid); margin-left: auto; }
+.spot-scenario-header .ssh-rate strong { color: var(--red); }
+.spot-tbl-wrap { overflow-x: auto; border: 1px solid var(--red-soft); border-top: none; border-radius: 0 0 var(--r) var(--r); }
+.spot-tbl-wrap table { min-width: 480px; }
+.spot-tbl-wrap thead { background: var(--red-dark); }
+
+/* ─── SPOT RATE SCENARIO TABLE ─────────────────── */
+.spot-scenario-section { margin-top: 22px; }
+.spot-scenario-header {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--red-tint); border: 1px solid var(--red-soft);
+  border-radius: var(--r) var(--r) 0 0; padding: 12px 16px;
+}
+.spot-scenario-header .ssh-title { font-size: 13px; font-weight: 700; color: var(--red-dark); }
+.spot-scenario-header .ssh-rate { font-size: 12px; color: var(--grey-mid); margin-left: auto; }
+.spot-scenario-header .ssh-rate strong { color: var(--red); }
+.spot-tbl-wrap { overflow-x: auto; border: 1px solid var(--red-soft); border-top: none; border-radius: 0 0 var(--r) var(--r); }
+.spot-tbl-wrap table { min-width: 480px; }
+.spot-tbl-wrap thead { background: var(--red-dark); }
+
+/* ─── COLLAPSE TOGGLE ─────────────────────────── */
+.collapse-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; background: var(--off-white); border: 1px solid #E5E5E5;
+  border-radius: var(--r); padding: 11px 16px;
+  font-size: 13px; font-weight: 600; color: var(--grey-dark);
+  cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+  text-align: left;
+}
+.collapse-toggle:hover { background: var(--red-tint); border-color: var(--red-soft); color: var(--red-dark); }
+.collapse-toggle.open  { background: var(--red-tint); border-color: var(--red-soft); color: var(--red-dark); }
+.collapse-chevron { transition: transform .2s; flex-shrink: 0; }
+.collapse-chevron.open { transform: rotate(180deg); }
+.metric.clickable { cursor: pointer; position: relative; }
+.metric.clickable:hover { box-shadow: 0 0 0 2px var(--red); }
+.metric.clickable::after {
+  content: '↗'; position: absolute; top: 10px; right: 12px;
+  font-size: 12px; color: var(--grey-light); transition: color .15s;
+}
+.metric.clickable:hover::after { color: var(--red); }
+
+/* ─── RISK BREAKDOWN MODAL ───────────────────── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,.45); align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--white); border-radius: var(--rx);
+  max-width: 480px; width: 92%; padding: 32px 28px;
+  box-shadow: 0 24px 64px rgba(0,0,0,.22);
+  position: relative; animation: modalIn .18s ease;
+  max-height: 90vh; overflow-y: auto;
+}
+
+/* ─── METHODOLOGY TOGGLE ──────────────────────── */
+.modal-methodology { margin-top: 16px; border-top: 1px solid var(--grey-pale); padding-top: 12px; }
+.methodology-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; background: none; border: none; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: var(--grey-mid);
+  padding: 4px 0; gap: 8px; transition: color .15s;
+}
+.methodology-toggle:hover { color: var(--red); }
+.methodology-body { padding-top: 14px; }
+.method-row {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 0; border-bottom: 1px solid var(--grey-pale);
+}
+.method-icon {
+  width: 32px; height: 32px; border-radius: 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; margin-top: 1px;
+}
+.method-name   { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.method-formula {
+  font-size: 11px; font-weight: 600; color: var(--red-dark);
+  background: var(--red-tint); border-radius: 4px;
+  padding: 3px 8px; display: inline-block; margin-bottom: 5px;
+  font-family: monospace; letter-spacing: .01em;
+}
+.method-note { font-size: 11px; color: var(--grey-mid); line-height: 1.55; }
+@keyframes modalIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+.modal-close {
+  position: absolute; top: 14px; right: 16px;
+  background: none; border: none; font-size: 20px; cursor: pointer;
+  color: var(--grey-mid); line-height: 1;
+}
+.modal-close:hover { color: var(--ink); }
+.modal-title {
+  font-family: var(--font-display); font-size: 20px; font-weight: 700;
+  color: var(--ink); margin-bottom: 6px;
+}
+.modal-sub { font-size: 13px; color: var(--grey-mid); margin-bottom: 22px; }
+.risk-breakdown-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 0; border-bottom: 1px solid var(--grey-pale);
+}
+.risk-breakdown-row:last-child { border-bottom: none; }
+.rbd-icon {
+  width: 38px; height: 38px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 17px;
+}
+.rbd-icon.fx   { background: var(--red-tint); }
+.rbd-icon.ir   { background: var(--warn-bg); }
+.rbd-icon.comm { background: var(--gold-light); }
+.rbd-label { flex: 1; }
+.rbd-label .rbd-name  { font-size: 13px; font-weight: 600; color: var(--ink); }
+.rbd-label .rbd-desc  { font-size: 12px; color: var(--grey-mid); margin-top: 2px; }
+.rbd-amount { font-size: 17px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rbd-pct    { font-size: 11px; color: var(--grey-mid); text-align: right; margin-top: 2px; }
+.rbd-bar-track { height: 5px; background: var(--grey-pale); border-radius: 3px; margin-top: 6px; }
+.rbd-bar-fill  { height: 5px; border-radius: 3px; transition: width .5s ease; }
+.modal-total {
+  margin-top: 18px; padding: 14px 16px;
+  background: var(--off-white); border-radius: var(--r);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-total .mt-label { font-size: 13px; font-weight: 600; color: var(--grey-dark); }
+.modal-total .mt-val   { font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
+
+  /* ── Hide everything on screen except the PDF shell ── */
+  body > *:not(#pdf-shell) { display: none !important; }
+  #pdf-shell { display: block !important; }
+
+  body {
+    margin: 0; padding: 0;
+    background: white !important;
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    font-size: 10px;
+    color: #1E1E1E;
+  }
+
+  /* ── PDF SHELL LAYOUT ── */
+  #pdf-shell {
+    width: 100%;
+    padding: 0;
+  }
+
+  /* Cover band at top */
+  .pdf-cover {
+    background: #1E3A8A !important;
+    padding: 28px 40px 22px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .pdf-cover-left {}
+  .pdf-cover-logo {
+    font-size: 15px; font-weight: 700; color: white !important;
+    letter-spacing: .01em; margin-bottom: 4px;
+  }
+  .pdf-cover-tagline { font-size: 9px; color: rgba(255,255,255,.6) !important; text-transform: uppercase; letter-spacing: .1em; }
+  .pdf-cover-right { text-align: right; }
+  .pdf-cover-company { font-size: 16px; font-weight: 700; color: white !important; margin-bottom: 3px; }
+  .pdf-cover-meta { font-size: 9px; color: rgba(255,255,255,.65) !important; line-height: 1.7; }
+
+  /* Gold accent bar */
+  .pdf-accent { height: 4px; background: #B8860B !important; }
+
+  /* Main content area */
+  .pdf-body { padding: 24px 40px 32px; }
+
+  /* Section titles */
+  .pdf-sec {
+    font-size: 8px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .12em; color: #1E3A8A !important;
+    margin: 20px 0 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pdf-sec::after { content: ''; flex: 1; height: 1px; background: #DBEAFE !important; }
+  .pdf-sec:first-child { margin-top: 0; }
+
+  /* Headline banner */
+  .pdf-headline-box {
+    border-left: 4px solid #B8860B !important;
+    background: #FAFAFA !important;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .pdf-headline-box h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 15px; font-weight: 700; color: #0F0F0F !important;
+    line-height: 1.3; margin: 0 0 6px;
+  }
+  .pdf-headline-box p { font-size: 10px; color: #4A4A4A !important; line-height: 1.6; margin: 0; }
+  .pdf-headline-box strong { color: #1E1E1E !important; font-weight: 600; }
+
+  /* 3-col metrics */
+  .pdf-metrics {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .pdf-metric {
+    border: 1px solid #E5E5E5 !important;
+    border-top: 3px solid #1E3A8A !important;
+    border-radius: 6px;
+    padding: 12px 14px;
+    background: #FAFAFA !important;
+  }
+  .pdf-metric.warn { border-top-color: #B8860B !important; }
+  .pdf-metric.danger { border-top-color: #DC2626 !important; }
+  .pdf-m-lbl { font-size: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: #767676 !important; margin-bottom: 4px; }
+  .pdf-m-val { font-size: 18px; font-weight: 700; color: #0F0F0F !important; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .pdf-m-sub { font-size: 9px; color: #767676 !important; margin-top: 3px; }
+
+  /* Risk bar */
+  .pdf-risk-bar-wrap { margin-bottom: 16px; }
+  .pdf-risk-bar-hdr { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .pdf-risk-bar-hdr span { font-size: 9px; color: #4A4A4A !important; }
+  .pdf-risk-bar-hdr strong { font-size: 10px; font-weight: 700; color: #1E1E1E !important; }
+  .pdf-risk-track { height: 10px; background: #F0F0F0 !important; border-radius: 5px; overflow: hidden; }
+  .pdf-risk-fill { height: 10px; border-radius: 5px; }
+
+  /* Verdict box */
+  .pdf-verdict {
+    border-radius: 6px; padding: 12px 16px; margin-bottom: 16px;
+  }
+  .pdf-verdict.red   { background: #FEE2E2 !important; border: 1px solid #FCA5A5 !important; }
+  .pdf-verdict.warn  { background: #FFF7E6 !important; border: 1px solid #FDE68A !important; }
+  .pdf-verdict.green { background: #E8F5EE !important; border: 1px solid #BBF7D0 !important; }
+  .pdf-verdict-title { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 5px; }
+  .pdf-verdict.red   .pdf-verdict-title { color: #DC2626 !important; }
+  .pdf-verdict.warn  .pdf-verdict-title { color: #854D0E !important; }
+  .pdf-verdict.green .pdf-verdict-title { color: #0E5C30 !important; }
+  .pdf-verdict-text { font-size: 10px; color: #2D2D2D !important; line-height: 1.65; }
+  .pdf-verdict-text strong { font-weight: 600; }
+
+  /* Scenario table */
+  .pdf-table-wrap { overflow: visible !important; margin-bottom: 16px; }
+  .pdf-table-label { font-size: 9px; font-weight: 700; color: #1E3A8A !important; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .pdf-table-label span { color: #B8860B !important; font-size: 8px; font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+  .pdf-tbl { width: 100%; border-collapse: collapse; font-size: 9px; }
+  .pdf-tbl thead { background: #1E3A8A !important; }
+  .pdf-tbl thead th { padding: 7px 10px; text-align: left; color: white !important; font-size: 8px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .pdf-tbl tbody tr { border-bottom: 1px solid #F0F0F0 !important; }
+  .pdf-tbl tbody td { padding: 7px 10px; color: #2D2D2D !important; font-variant-numeric: tabular-nums; vertical-align: middle; }
+  .pdf-tbl tbody tr:hover { background: none !important; }
+  .pdf-tbl .tr-worst td { background: #FEE2E2 !important; }
+  .pdf-tbl .tr-worst td:first-child { border-left: 3px solid #DC2626 !important; }
+  .pdf-tbl .tr-best td { background: #E8F5EE !important; }
+  .pdf-tbl .tr-best td:first-child { border-left: 3px solid #22C55E !important; }
+  .pdf-tbl .tr-zero td { background: #F9FAFB !important; font-weight: 600; }
+  .pdf-tbl .tr-zero td:first-child { border-left: 3px solid #6B7280 !important; }
+
+  /* Directives */
+  .pdf-directive {
+    border-left: 3px solid #1E3A8A !important;
+    background: #F8F9FF !important;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    break-inside: avoid;
+  }
+  .pdf-directive.amber { border-left-color: #B8860B !important; background: #FFFDF5 !important; }
+  .pdf-directive.green { border-left-color: #22C55E !important; background: #F0FAF4 !important; }
+  .pdf-dir-head { font-size: 10px; font-weight: 600; color: #1E1E1E !important; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .pdf-dir-tag { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: white !important; background: #1E3A8A !important; padding: 2px 6px; border-radius: 3px; }
+  .pdf-directive.amber .pdf-dir-tag { background: #B8860B !important; }
+  .pdf-directive.green .pdf-dir-tag { background: #22C55E !important; }
+  .pdf-dir-body { font-size: 9px; color: #4A4A4A !important; line-height: 1.6; }
+  .pdf-dir-body strong { color: #1E1E1E !important; font-weight: 600; }
+
+  /* Footer */
+  .pdf-footer {
+    border-top: 3px solid #1E3A8A !important;
+    padding: 14px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .pdf-footer-left { font-size: 8px; color: #767676 !important; line-height: 1.6; max-width: 480px; }
+  .pdf-footer-left strong { color: #2D2D2D !important; }
+  .pdf-footer-right { font-size: 8px; color: #B8B8B8 !important; text-align: right; }
+
+  /* Subheadline pill */
+  .pdf-subheadline {
+    display: inline-block;
+    background: #1E3A8A !important;
+    color: white !important;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: .04em;
+    padding: 5px 14px; border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  /* Insight boxes (exec summary, business meaning) */
+  .pdf-insight-box {
+    background: #F8F9FF !important;
+    border: 1px solid #DBEAFE !important;
+    border-left: 4px solid #1E3A8A !important;
+    border-radius: 0 6px 6px 0;
+    padding: 13px 16px;
+    margin-bottom: 14px;
+  }
+  .pdf-insight-box p {
+    font-size: 10px; color: #2D2D2D !important;
+    line-height: 1.75; margin: 0;
+  }
+
+  /* Risk driver bullets */
+  .pdf-drivers {
+    margin-bottom: 14px;
+  }
+  .pdf-driver-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid #F0F0F0 !important;
+    font-size: 10px; color: #2D2D2D !important; line-height: 1.6;
+  }
+  .pdf-driver-item:last-child { border-bottom: none !important; }
+  /* Page break helpers */
+  .pdf-page-break { page-break-before: always; }
+  .pdf-no-break { break-inside: avoid; }
+}
+
+.zero-row td {
+  background: #F3F4F6 !important;
+  font-weight: 600;
+}
+
+
+/* Highlight 0% scenario row */
+tbody tr:nth-child(4) td {
+  background: #F9FAFB !important;
+  font-weight: 600;
+}
+tbody tr:nth-child(4) td:first-child {
+  border-left: 4px solid #6B7280;
+}
+
+
+/* Force high risk to show red urgency */
+.metric.danger {
+  border-top-color: #DC2626 !important;
+}
+.metric .m-badge.bad {
+  background: #FEE2E2 !important;
+  color: #DC2626 !important;
+}
+.risk-fill.high {
+  background: #DC2626 !important;
+}
+.verdict-box.vb-red {
+  background: #FEE2E2 !important;
+  border: 1px solid #FCA5A5 !important;
+}
+
+
+/* Fix Risk Assessment banner to show red for high risk */
+.risk-box.high,
+.risk-assessment.high,
+.risk-banner.high {
+  background: #FEE2E2 !important;
+  border-left: 6px solid #DC2626 !important;
+}
+
+.risk-box.high h2,
+.risk-assessment.high h2 {
+  color: #DC2626 !important;
+}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header-shell">
+  <div class="header-inner">
+    <div class="bm-mark">
+      <svg viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="10" stroke="white" stroke-width="2.5"/>
+        <path d="M10 14h8M14 10l4 4-4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="bm-name">Know Your FX Exposure</div>
+      <div class="bm-name-ar" style="font-size:11px;opacity:.7;font-style:normal;">for SMEs</div>
+    </div>
+    <div class="hdr-sep"></div>
+    <div class="hdr-tagline">
+      <strong>SME FX Risk Assessment</strong>
+      Free · Independent · Built for GCC businesses
+    </div>
+  </div>
+</div>
+<div class="header-accent"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Free FX Risk Assessment</div>
+    <h1>Know Your FX Exposure<br><span>In minutes, not spreadsheets.</span></h1>
+    <p>Explained clearly. Calculated instantly.</p>
+  </div>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- CLIENT INFO -->
+  <div class="sec-label">Your details — so we can follow up with you</div>
+  <div style="background:var(--white);border:1px solid #E5E5E5;border-top:4px solid var(--red);border-radius:var(--rx);padding:24px 28px;margin-bottom:20px;">
+    <div style="font-size:13px;color:var(--grey-dark);line-height:1.6;margin-bottom:16px;">
+      Fill in your details below. Once your assessment is complete, download a PDF summary to share with your bank or financial advisor.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="field" style="grid-column:1/-1">
+        <label class="field-label">Company Name <span style="color:var(--red)">*</span></label>
+        <input type="text" id="ci-company" placeholder="e.g. Al Rashid Trading LLC" oninput="onClientInput()" style="width:100%;padding:11px 14px;font-size:14px;font-family:var(--font-body);color:var(--ink);background:var(--off-white);border:1.5px solid #E0E0E0;border-radius:var(--r);outline:none;transition:border-color .15s,box-shadow .15s;">
+      </div>
+      <div class="field">
+        <label class="field-label">Contact Name <span style="color:var(--red)">*</span></label>
+        <input type="text" id="ci-name" placeholder="e.g. Mohammed Al Balushi" oninput="onClientInput()" style="width:100%;padding:11px 14px;font-size:14px;font-family:var(--font-body);color:var(--ink);background:var(--off-white);border:1.5px solid #E0E0E0;border-radius:var(--r);outline:none;">
+      </div>
+      <div class="field">
+        <label class="field-label">Job Title</label>
+        <input type="text" id="ci-title" placeholder="e.g. Finance Manager" oninput="onClientInput()" style="width:100%;padding:11px 14px;font-size:14px;font-family:var(--font-body);color:var(--ink);background:var(--off-white);border:1.5px solid #E0E0E0;border-radius:var(--r);outline:none;">
+      </div>
+      <div class="field">
+        <label class="field-label">Phone <span style="color:var(--red)">*</span></label>
+        <input type="tel" id="ci-phone" placeholder="e.g. +968 9XXX XXXX" oninput="onClientInput()" style="width:100%;padding:11px 14px;font-size:14px;font-family:var(--font-body);color:var(--ink);background:var(--off-white);border:1.5px solid #E0E0E0;border-radius:var(--r);outline:none;">
+      </div>
+      <div class="field">
+        <label class="field-label">Email <span style="color:var(--red)">*</span></label>
+        <input type="email" id="ci-email" placeholder="e.g. finance@company.com" oninput="onClientInput()" style="width:100%;padding:11px 14px;font-size:14px;font-family:var(--font-body);color:var(--ink);background:var(--off-white);border:1.5px solid #E0E0E0;border-radius:var(--r);outline:none;">
+      </div>
+      <div class="field">
+        <label class="field-label">Country / City</label>
+        <input type="text" id="ci-city" placeholder="e.g. Muscat, Oman" oninput="onClientInput()" style="width:100%;padding:11px 14px;font-size:14px;font-family:var(--font-body);color:var(--ink);background:var(--off-white);border:1.5px solid #E0E0E0;border-radius:var(--r);outline:none;">
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: INPUTS -->
+  <div class="sec-label">Step 1 — Your business profile</div>
+  <div class="card">
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Debit Currency (local currency)</label>
+        <select id="baseCurrency" onchange="onBaseCurrencyChange()">
+          <option value="OMR">OMR — Omani Rial</option>
+          <option value="AED">AED — UAE Dirham</option>
+          <option value="SAR">SAR — Saudi Riyal</option>
+          <option value="KWD">KWD — Kuwaiti Dinar</option>
+          <option value="QAR">QAR — Qatari Riyal</option>
+          <option value="BHD">BHD — Bahraini Dinar</option>
+          <option value="USD">USD — US Dollar</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">Industry</label>
+        <select id="industry" onchange="update()">
+          <option value="import">Importer / trader</option>
+          <option value="export">Exporter</option>
+          <option value="food">Food manufacturer / restaurant</option>
+          <option value="construction">Construction / contracting</option>
+          <option value="logistics">Logistics / transport</option>
+          <option value="retail">Retail</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Annual Revenue (<span id="revenueBaseLbl">OMR</span>)</label>
+        <input type="number" id="revenue" value="350000" min="1" oninput="update()" placeholder="e.g. 350000">
+      </div>
+    </div>
+    <!-- MULTI-CURRENCY SECTION -->
+    <div style="margin-bottom:6px;">
+  <div class="sec-label" style="margin-bottom:12px;">Foreign Currency Exposures</div>
+  <div id="liveRatesStatus" class="spot-rate-sub" style="margin-bottom:10px;">Loading live reference rates...</div>
+  <div id="mc-container"></div>
+      <button class="add-currency-btn" onclick="addCurrencyRow()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Add another currency
+      </button>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Variable-Rate Bank Loan?</label>
+        <select id="hasLoan" onchange="update()">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">Approximate Net Profit Margin</label>
+        <select id="margin" onchange="update()">
+          <option value="0.05">5% (tight margin)</option>
+          <option value="0.08">8%</option>
+          <option value="0.10" selected>10% (typical SME)</option>
+          <option value="0.15">15%</option>
+          <option value="0.20">20%+</option>
+        </select>
+      </div>
+    </div>
+    <div id="loanWrap" style="display:none; margin-top:4px; margin-bottom:4px;">
+      <div style="background:var(--red-tint); border:1px solid var(--red-soft); border-radius:var(--r); padding:14px 16px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red-dark);margin-bottom:12px;">Loan Details</div>
+        <div class="grid-3" style="margin-bottom:0">
+          <div class="field">
+            <label class="field-label">Loan Currency</label>
+            <select id="loanCurrency" onchange="update()">
+              <option value="BASE">Same as base currency</option>
+              <option value="USD">USD — US Dollar</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="GBP">GBP — British Pound</option>
+              <option value="AED">AED — UAE Dirham</option>
+              <option value="SAR">SAR — Saudi Riyal</option>
+              <option value="CHF">CHF — Swiss Franc</option>
+              <option value="JPY">JPY — Japanese Yen</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Loan Outstanding (<span id="loanCcyLabel">OMR</span>)</label>
+            <input type="number" id="loanAmount" value="200000" min="0" oninput="update()" placeholder="e.g. 200000">
+          </div>
+          <div class="field" id="loanRateWrap">
+            <label class="field-label">Exchange Rate (<span id="loanRatePairLabel">—</span>)</label>
+            <input type="number" id="loanSpotRate" step="0.0001" min="0.0001" oninput="update()" placeholder="e.g. 1.0500">
+            <div class="spot-rate-sub" id="loanOmrHint" style="margin-top:3px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: PAIN MOMENT + RISK SUMMARY -->
+  <div class="sec-label">Step 2 — Your exposure, in real numbers</div>
+
+  <div class="pain-banner" id="pain-banner">
+    <div class="pain-label">⚠ Risk Assessment</div>
+    <div class="pain-headline" id="pain-headline">Loading…</div>
+    <div class="pain-sub" id="pain-sub"></div>
+  </div>
+
+  <div id="usd-note" style="display:none"></div>
+
+  <div class="card">
+    <div class="metric-row" id="metrics"></div>
+    <div class="risk-section">
+      <div class="risk-hdr">
+        <span>Financial risk relative to your annual revenue</span>
+        <strong id="risk-pct-label">—</strong>
+      </div>
+      <div class="risk-track"><div class="risk-fill" id="risk-bar" style="width:0%"></div></div>
+      <div class="risk-legend"></div>
+    </div>
+    <div id="verdict-box"></div>
+
+    <!-- PER-CURRENCY BREAKDOWN — collapsible -->
+    <div id="ccyBreakdownSection" style="display:none">
+      <div class="divider"></div>
+      <button class="collapse-toggle" id="ccyBreakdownToggle" onclick="toggleCollapse('ccyBreakdown')">
+        <span>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="margin-right:6px;vertical-align:-2px"><path d="M2 5h10M2 9h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          View currency exposure breakdown
+        </span>
+        <svg class="collapse-chevron" id="ccyBreakdownChevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div id="ccyBreakdownBody" style="display:none; margin-top:12px;">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Currency</th>
+                <th>Annual spend (native)</th>
+                <th>OMR equivalent</th>
+                <th>Invoice frequency</th>
+                <th>Rate used</th>
+                <th>10% move cost</th>
+                <th>15% move cost</th>
+                <th>Volatility</th>
+                <th>Risk level</th>
+              </tr>
+            </thead>
+            <tbody id="ccy-breakdown-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEDGED VS UNHEDGED TABLE — always visible -->
+    <div id="spotScenarioSection" style="display:none">
+      <div class="divider"></div>
+      <div class="sub-hd" style="margin-bottom:10px;">Hedged vs. unhedged — what does it actually mean for you?</div>
+<p style="font-size:12px; color:#767676; margin-top:6px;">
+Assumes a ~6-month forward contract for illustration
+</p>
+
+      <!-- PRIMARY CURRENCY — always shown -->
+      <div class="spot-scenario-header">
+        <span style="font-size:16px">📍</span>
+        <span class="ssh-title"><strong id="sss-primary-label">—</strong> <span style="font-size:11px;color:var(--grey-mid);font-weight:400">primary exposure</span></span>
+        <span class="ssh-rate">Spot: <strong id="sss-rate">—</strong> · Forward rate: <strong id="sss-fwd-rate">—</strong></span>
+      </div>
+      <div class="spot-tbl-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Market rate</th>
+              <th>Rate vs spot</th>
+              <th id="th-unhedged">Cost if unhedged (OMR)</th>
+              <th id="th-hedged">Cost if hedged (OMR)</th>
+              <th>You save / extra cost</th>
+              <th>Months of profit</th>
+            </tr>
+          </thead>
+          <tbody id="spot-scenario-body"></tbody>
+        </table>
+      </div>
+
+      <!-- OTHER CURRENCIES — collapsible -->
+      <div id="otherCcyScenarioSection" style="display:none">
+        <button class="collapse-toggle" id="otherCcyToggle" onclick="toggleCollapse('otherCcy')">
+          <span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="margin-right:6px;vertical-align:-2px"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            View other currencies
+          </span>
+          <svg class="collapse-chevron" id="otherCcyChevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="otherCcyBody" style="display:none; margin-top:12px;">
+          <div id="other-ccy-tables"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: DECISION -->
+  <div class="sec-label">Step 3 — What we recommend you do</div>
+
+  <div class="decision-card">
+    <div class="decision-header">
+      <div>
+        <div class="dh-title">Your personalised hedging directive</div>
+        <div class="dh-sub">Based on your numbers — specific, actionable, no jargon</div>
+      </div>
+    </div>
+    <div class="decision-body" id="decision-body"></div>
+  </div>
+
+  <!-- STEP 4: HEDGE RATIO -->
+  <div class="sec-label">Step 4 — Fine-tune how much to protect</div>
+  <div class="card">
+    <div class="sub-hd">Adjust your hedge ratio</div>
+    <div class="slider-wrap">
+      <div class="slider-top">
+        <label>Protect this % of your exposure</label>
+        <input type="range" id="hedge-ratio" min="0" max="100" step="5" value="70" oninput="update()">
+        <span class="slider-pct" id="ratio-label">70%</span>
+      </div>
+      <div class="saving-panel" id="saving-panel"></div>
+    </div>
+  </div>
+
+  <!-- STEP 5: ACTION PLAN -->
+  <div class="sec-label">Step 5 — What happens next</div>
+  <div class="card">
+    <ul class="steps" id="action-steps"></ul>
+  </div>
+
+  <!-- EXPLAINER TABS -->
+  <div class="sec-label">Need to understand the products first?</div>
+  <div class="explainer-shell">
+    <div class="explainer-tabs">
+      <div class="etab active" onclick="showTab(0)">FX forward contracts</div>
+      <div class="etab" onclick="showTab(1)">Commodity hedging</div>
+      <div class="etab" onclick="showTab(2)">Interest rate hedging</div>
+    </div>
+    <div class="etab-panel active" id="tab0">
+      <p>Imagine you need to buy <strong>EUR 20,000</strong> of goods from Europe in 3 months. Today, the euro has a known rate against your selected base currency, so you can estimate the amount you expect to pay.</p>
+      <p>But exchange rates move. If the euro strengthens against your base currency before the invoice due date, that same purchase will cost more than planned — reducing your margin and creating uncertainty in your cash flow.</p>
+      <p><strong>An FX forward contract lets you lock in today’s exchange rate for a future date.</strong> You agree today to buy EUR 20,000 on the settlement date at a fixed forward rate. Whatever happens in the market after that, your cost in the selected base currency is protected.</p>
+      <p>The forward rate is derived from market conditions and interest rate differences between the two currencies. For simplicity, this tool applies an <strong>indicative forward adjustment</strong> to estimate your locked rate. Your bank or broker will provide the exact forward rate at the time of booking.</p>
+<p><strong>Indicative forward rate used here is for illustration only.</strong></p>
+      <p><strong>Cost: zero upfront.</strong> A forward contract costs nothing to enter. You only pay the amount on the invoice due date — exactly as agreed.</p>
+      <div class="note-box"><strong>The trade-off:</strong> if EUR falls below the forward rate, you still pay the locked forward rate. You cannot benefit from the lower rate. This is the cost of certainty — and for most SMEs, predictable costs are worth far more than the chance of a lucky rate movement they cannot predict.</div>
+    </div>
+    <div class="etab-panel" id="tab1">
+      <p>If your business is exposed to commodity prices — whether through energy costs, agricultural inputs, or raw materials — your costs can swing dramatically with global markets, and unlike FX, there is no peg or fixed rate protecting you.</p>
+      <p>FX hedging providers offer commodity hedging across three major categories:</p>
+      <p><strong>Energy</strong> — crude oil, refined products, natural gas. Critical for logistics, manufacturing, and any business with significant fuel exposure. Energy prices can move 30–50% in a single year.</p>
+      <p><strong>Agriculture</strong> — grains, edible oils, sugar, cotton, and other soft commodities. Particularly relevant for food manufacturers, traders, and importers of consumer goods.</p>
+      <p><strong>Metals &amp; Minerals</strong> — steel, copper, aluminium, gold, and industrial minerals. Key exposure for construction, contracting, and engineering businesses.</p>
+      <p><strong>How it works:</strong> Your provider sets a baseline price for your key commodity. If the price moves beyond a threshold that threatens your margins, your treasury dealing desk contacts you with a ready-to-execute hedge recommendation — so you act at the right moment, not after the spike.</p>
+      <div class="note-box"><strong>Cost:</strong> Unlike FX forwards, commodity hedging involves a <strong>commission charge</strong> — a fixed cost paid to execute the hedge. Your treasury dealing desk will provide the exact commission amount based on the commodity, volume, and tenor. This fixed cost buys you certainty on your input prices for the agreed period.</div>
+    </div>
+    <div class="etab-panel" id="tab2">
+      <p>If you have a variable-rate bank loan, your monthly repayment can rise without warning as benchmark rates shift. A 2% rate increase on a <strong>USD 780,000 loan</strong> adds <strong>USD 15,600 per year</strong> to your costs — a significant and unpredictable burden for any business.</p>
+      <p><strong>Your bank or financial institution can offer interest rate swaps</strong> to protect you against rising rates. An interest rate swap converts your variable-rate obligation into a fixed rate — you pay a predetermined fixed rate to your bank, and your bank pays your variable rate obligation. The net effect is that your interest cost becomes fixed and predictable, regardless of where benchmark rates move.</p>
+      <p>For example: on a <strong>USD 520,000 loan</strong> if the current variable rate is 5% and your bank offers a swap at 5.75%, you lock in USD 29,900 per year in interest costs. If benchmark rates rise to 7%, you are fully protected — your effective rate stays at 5.75% while the market pays 7%.</p>
+      <div class="note-box"><strong>Is it worth it?</strong> If rates rise 2% and stay elevated for 2 years on a USD 520,000 loan, your extra exposure is USD 20,800. A swap eliminates that uncertainty entirely. The fixed rate you pay is a known, budgetable cost — and for businesses where cash flow predictability matters, that certainty has real value. Contact your bank for a formal swap quote.</div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<!-- RISK BREAKDOWN MODAL -->
+<div class="modal-overlay" id="riskModal" onclick="closeRiskModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('riskModal').classList.remove('open')">×</button>
+    <div class="modal-title">Combined Risk Breakdown</div>
+    <div class="modal-sub">How your estimated annual risk is composed</div>
+    <div id="modal-rows"></div>
+    <div class="modal-total">
+      <span class="mt-label">Total combined risk estimate</span>
+      <span class="mt-val" id="modal-total-val">—</span>
+    </div>
+    <div class="modal-methodology">
+      <button class="methodology-toggle" onclick="toggleMethodology()" id="methodologyBtn">
+        <span>How is this calculated?</span>
+        <svg id="methodologyChevron" width="14" height="14" viewBox="0 0 14 14" fill="none" style="transition:transform .2s;flex-shrink:0"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="methodology-body" id="methodologyBody" style="display:none">
+        <div class="method-row">
+          <span class="method-icon" style="background:var(--red-tint)">💱</span>
+          <div>
+            <div class="method-name">FX Risk</div>
+            <div class="method-formula">Annual FX exposure (OMR) × currency volatility rate × 0.5</div>
+            <div class="method-note">The 0.5 factor reflects that rates move both ways — this is the indicative downside risk estimate based on historical volatility, not the worst case. Volatility rates are based on historical annual standard deviations per currency (e.g. GBP: 10%, EUR: 9%, USD: 2% due to peg).</div>
+          </div>
+        </div>
+        <div class="method-row">
+          <span class="method-icon" style="background:var(--warn-bg)">📈</span>
+          <div>
+            <div class="method-name">Interest Rate Risk</div>
+            <div class="method-formula">Loan outstanding (OMR equivalent) × 2%</div>
+            <div class="method-note">2% represents a stressed rate rise scenario — in line with central bank tightening cycles observed in 2022–2023. This is the additional annual repayment cost if rates rise by 2 percentage points. This risk is managed through interest rate swaps, converting variable-rate exposure to a fixed rate.</div>
+          </div>
+        </div>
+        <div class="method-row" style="border-bottom:none">
+          <span class="method-icon" style="background:var(--gold-light)">🌾</span>
+          <div>
+            <div class="method-name">Commodity Price Risk</div>
+            <div class="method-formula">Annual revenue × 25% (est. commodity cost share) × industry risk factor</div>
+            <div class="method-note">Industry risk factors reflect historical commodity price volatility relevant to each sector (e.g. Food: 12% for agricultural inputs, Logistics: 10% for energy, Construction: 8% for metals & minerals). The 25% cost share is a conservative estimate of how much of revenue is exposed to commodity input costs. Note: commodity hedging involves a fixed commission charge — your treasury dealing desk will provide the exact cost based on commodity, volume, and tenor.</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:10px 12px;background:var(--grey-pale);border-radius:var(--r);font-size:11px;color:var(--grey-mid);line-height:1.6;">
+          All figures are <strong style="color:var(--grey-dark)">indicative estimates</strong> for advisory purposes only. They are designed to illustrate the order of magnitude of risk, not to produce precise forecasts. Ask your treasury dealing desk for a formal treasury assessment.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-bar"></div>
+<footer style="background: var(--white); border-top: 1px solid #E8E8E8;">
+  <div class="footer-inner">
+    <div class="footer-bm-mark">
+      <svg viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="10" stroke="white" stroke-width="2.5"/>
+        <path d="M10 14h8M14 10l4 4-4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="footer-text">
+      <strong>Know Your FX Exposure — Free SME Hedging Assessment</strong><br>
+      This tool is for indicative and educational purposes only and does not constitute financial advice. All risk figures are estimates based on indicative exchange rates and historical volatility. Actual rates, costs, and product availability vary by provider and market conditions. Always consult your bank or a licensed financial advisor before entering any hedging transaction.<br>
+      <strong>© 2025 · Built independently for GCC SMEs</strong>
+      <div style="margin-top:10px;text-align:right;font-size:11px;color:var(--grey-light);font-style:italic;">Developed by @anush.xx</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── DATA ──────────────────────────────────────── */
+// Default spot references from GCC market reference rates
+
+const USDOMR = 0.38450; // OMR/USD fixed peg — never changes
+
+/* ── BASE CURRENCY CONFIG ──────────────────────── */
+const BASE_CCY_CONFIG = {
+  OMR: { symbol:'OMR', name:'Omani Rial',      get toUSD(){ return 1/USDOMR; },  get fromUSD(){ return USDOMR; } },
+  AED: { symbol:'AED', name:'UAE Dirham',       toUSD: 1/3.6725,   fromUSD: 3.6725   },
+  SAR: { symbol:'SAR', name:'Saudi Riyal',      toUSD: 1/3.75,     fromUSD: 3.75     },
+  KWD: { symbol:'KWD', name:'Kuwaiti Dinar',    toUSD: 1/0.3076,   fromUSD: 0.3076   },
+  QAR: { symbol:'QAR', name:'Qatari Riyal',     toUSD: 1/3.64,     fromUSD: 3.64     },
+  BHD: { symbol:'BHD', name:'Bahraini Dinar',   toUSD: 1/0.376,    fromUSD: 0.376    },
+  USD: { symbol:'USD', name:'US Dollar',         toUSD: 1,          fromUSD: 1        },
+};
+
+let BASE_CCY = 'OMR'; // default
+
+function getBaseCcy(){ return BASE_CCY; }
+function getBaseCfg(){ return BASE_CCY_CONFIG[BASE_CCY] || BASE_CCY_CONFIG.OMR; }
+
+// Convert any USD amount → base currency
+// ===== USD-BASED CONVERSION ENGINE =====
+
+// USD → Base
+function usdToBase(usdAmt){
+  return usdAmt * getBaseCfg().fromUSD;
+}
+
+// Base → USD
+function baseToUSD(baseAmt){
+  return baseAmt * getBaseCfg().toUSD;
+}
+
+// Generic converter (ANY → ANY via USD)
+function convert(amount, from, to){
+  if(from === to) return amount;
+
+  const fromCfg = BASE_CCY_CONFIG[from];
+  const toCfg   = BASE_CCY_CONFIG[to];
+
+  if(!fromCfg || !toCfg) return amount;
+
+  const usd = amount * fromCfg.toUSD;
+  return usd * toCfg.fromUSD;
+}
+
+// TEMP bridge (so existing logic doesn’t break)
+function omrToBase(omrAmt){
+  return convert(omrAmt, 'OMR', BASE_CCY);
+}
+
+// Display formatter — converts OMR → base currency then formats
+function fmtBase(omrAmt){
+  const cfg = getBaseCfg();
+  const baseAmt = BASE_CCY === 'OMR' ? omrAmt : omrToBase(omrAmt);
+  return cfg.symbol + '\u202F' + Math.round(baseAmt).toLocaleString('en');
+}
+// omr() is the main display function — always takes an OMR amount, outputs in base currency
+function omr(n){ return fmtBase(n); }
+function p(n)  { return (Math.round(n*10)/10)+'%'; }
+function mo(n) { return (Math.round(n*10)/10); }
+
+// Convert a revenue/loan input (entered in base currency) → OMR for internal calculations
+function baseToOMR(baseAmt){
+  if(BASE_CCY === 'OMR') return baseAmt;
+  const usdAmt = baseAmt * getBaseCfg().toUSD;
+  return usdAmt * USDOMR;
+}
+
+function onBaseCurrencyChange() {
+  BASE_CCY = document.getElementById('baseCurrency').value;
+
+  document.getElementById('revenueBaseLbl').textContent = BASE_CCY;
+
+  const loanSel = document.getElementById('loanCurrency');
+  if (loanSel) {
+    loanSel.options[0].text = `${BASE_CCY} — Same as base currency`;
+  }
+  const loanCurrency = document.getElementById('loanCurrency')?.value;
+const loanCcyLabel = document.getElementById('loanCcyLabel');
+
+if (loanCcyLabel && loanCurrency === 'BASE') {
+  loanCcyLabel.textContent = BASE_CCY;
+}
+
+  const bpO = BASE_CCY === 'OMR' ? 1 : omrToBase(1);
+  document.querySelectorAll('.mc-block').forEach(block => {
+    const rid = block.id.replace('mc-row-', '');
+    const ccyEl  = document.getElementById(`mc-ccy-${rid}`);
+    const pairEl = document.getElementById(`mc-pair-lbl-${rid}`);
+    const spotEl = document.getElementById(`mc-spot-${rid}`);
+
+    if (!ccyEl) return;
+
+    const ccy  = ccyEl.value;
+    const info = CCY_INFO[ccy] || {};
+    if (pairEl) pairEl.textContent = (ccy === 'OTHER') ? `vs ${BASE_CCY}` : `${ccy}/${BASE_CCY}`;
+    // Do not write a rate placeholder here: this legacy handler can run with
+    // pre-API defaults and overwrite the live-rate display. The centralized
+    // applyDefaultRateSide() below is the single source of truth.
+  });
+const thUnhedged = document.getElementById('th-unhedged');
+const thHedged = document.getElementById('th-hedged');
+
+if (thUnhedged) thUnhedged.textContent = `Cost if unhedged (${BASE_CCY})`;
+if (thHedged) thHedged.textContent = `Cost if hedged (${BASE_CCY})`;
+  update();
+  applyDefaultRateSide();
+}
+
+const VOL   = {EUR:.09,GBP:.10,USD:.02,CNY:.07,INR:.09,JPY:.11,
+               AUD:.08,BDT:.10,CAD:.06,DKK:.08,HKD:.03,JOD:.03,
+               NOK:.09,NZD:.09,PKR:.14,SGD:.05,SEK:.09,CHF:.07,
+               ZAR:.14,QAR:.02,AED:.02,LKR:.13,PHP:.08,THB:.08,
+               EGP:.15,KWD:.03,BHD:.02,SAR:.02,OTHER:.10};
+const CNAME = {EUR:'Euros',GBP:'British Pounds',USD:'US Dollars',CNY:'Chinese Yuan',
+               INR:'Indian Rupees',JPY:'Japanese Yen',AUD:'Australian Dollars',
+               BDT:'Bangladeshi Taka',CAD:'Canadian Dollars',DKK:'Danish Krone',
+               HKD:'Hong Kong Dollars',JOD:'Jordanian Dinars',NOK:'Norwegian Krone',
+               NZD:'New Zealand Dollars',PKR:'Pakistani Rupees',SGD:'Singapore Dollars',
+               SEK:'Swedish Krona',CHF:'Swiss Francs',ZAR:'South African Rand',
+               QAR:'Qatari Riyals',AED:'UAE Dirhams',LKR:'Sri Lankan Rupees',
+               PHP:'Philippine Pesos',THB:'Thai Baht',EGP:'Egyptian Pounds',
+               KWD:'Kuwaiti Dinars',BHD:'Bahraini Dinars',SAR:'Saudi Riyals',
+               OTHER:'Other Currency'};
+const CRISK = {food:.12,logistics:.10,construction:.08,import:.05,export:.04,retail:.04,other:.04};
+const CGOODS= {food:'wheat & edible oil',logistics:'diesel / fuel',construction:'steel & cement',import:'commodity inputs',export:null,retail:null,other:null};
+const FREQ_M= {weekly:52/12,monthly:1,quarterly:3,sporadic:2};
+const FREQ_LABEL = {weekly:'Weekly',monthly:'Monthly',quarterly:'Quarterly',sporadic:'Sporadic / irregular'};
+// Default spot references from GCC market reference rates
+
+
+// CCY_INFO: for each currency defines:
+//   pair    — market pair shown in the input
+//   type    — calculation mode used by the app
+//   default — default public reference rate
+//   toOMR   — function to convert entered rate → OMR per 1 unit of CCY
+let USD_OMR = 0.38450; // OMR/USD fixed peg
+
+
+let LIVE_RATES = null;
+let RATE_DATE = null;
+let LIVE_RATES_READY = false;
+
+// Keep API/default quotes in their native pair convention. Display the market
+// reference rate without applying an importer/exporter spread.
+function applyDefaultRateSide(){
+  const bpO = BASE_CCY === 'OMR' ? 1 : omrToBase(1);
+  const ratesReady = typeof LIVE_RATES_READY !== 'undefined' && LIVE_RATES_READY;
+  const loadingPlaceholder = 'Loading live rate…';
+
+  document.querySelectorAll('.mc-block').forEach(block => {
+    // These controls are generated with IDs (mc-ccy-N / mc-spot-N), not
+    // the legacy CSS classes previously queried here. Resolve them by ID.
+    const rid = block.id.replace('mc-row-', '');
+    const ccySel = document.getElementById(`mc-ccy-${rid}`);
+    const rateInp = document.getElementById(`mc-spot-${rid}`);
+    const hint = document.getElementById(`mc-spot-sub-${rid}`);
+    if (!ccySel || !rateInp) return;
+    const info = CCY_INFO[ccySel.value];
+    if (!info || !info.default) return;
+    if (!ratesReady) {
+      rateInp.placeholder = loadingPlaceholder;
+    } else {
+      const isPairQuote = info.type === 'indirect' || info.type === 'direct';
+      rateInp.placeholder = isPairQuote
+        ? Number(info.default).toFixed(4)
+        : (info.default * bpO).toFixed(5);
+    }
+    if (hint && !rateInp.value) {
+      hint.textContent = 'Leave blank to use the live market reference rate';
+      hint.className = 'spot-rate-sub';
+    }
+  });
+
+  const loanCurrency = document.getElementById('loanCurrency')?.value;
+  const loanRateInput = document.getElementById('loanSpotRate');
+  const loanPair = document.getElementById('loanRatePairLabel');
+  const loanHint = document.getElementById('loanOmrHint');
+  if (loanCurrency && loanRateInput && CCY_INFO[loanCurrency]) {
+    const info = CCY_INFO[loanCurrency];
+    const isPairQuote = info.type === 'indirect' || info.type === 'direct';
+    loanRateInput.placeholder = !ratesReady
+      ? loadingPlaceholder
+      : (info.default
+          ? (isPairQuote ? Number(info.default).toFixed(4) : (info.default * bpO).toFixed(5))
+          : 'Enter exchange rate');
+    if (loanPair) loanPair.textContent = info.pair;
+    if (loanHint && !loanRateInput.value) {
+      loanHint.textContent = 'Live market reference rate; no additional spread applied';
+      loanHint.classList.add('has-value');
+    }
+  }
+}
+
+const CCY_INFO = {
+  // omr-direct: default = OMR per 1 unit of CCY (market reference rate)
+  USD: { pair:'USD/OMR', type:'omr',        default:0.38450, toOMR: r => 0.38450 },
+  EUR: { pair:'EUR/OMR', type:'omr-direct', default:0.44550, toOMR: r => r },
+  GBP: { pair:'GBP/OMR', type:'omr-direct', default:0.52450, toOMR: r => r },
+  AUD: { pair:'AUD/OMR', type:'omr-direct', default:0.27750, toOMR: r => r },
+  NZD: { pair:'NZD/OMR', type:'omr-direct', default:0.25800, toOMR: r => r },
+  CAD: { pair:'CAD/OMR', type:'omr-direct', default:0.31900, toOMR: r => r },
+  CHF: { pair:'CHF/OMR', type:'omr-direct', default:0.55500, toOMR: r => r },
+  SGD: { pair:'SGD/OMR', type:'omr-direct', default:0.34100, toOMR: r => r },
+  HKD: { pair:'HKD/OMR', type:'omr-direct', default:0.04985, toOMR: r => r },
+  DKK: { pair:'DKK/OMR', type:'omr-direct', default:0.06150, toOMR: r => r },
+  NOK: { pair:'NOK/OMR', type:'omr-direct', default:0.04145, toOMR: r => r },
+  SEK: { pair:'SEK/OMR', type:'omr-direct', default:0.04290, toOMR: r => r },
+  JPY: { pair:'JPY/OMR', type:'omr-direct', default:0.002456, toOMR: r => r },
+  // indirect: default = USD per 1 foreign unit (or units per USD), converted via USD_OMR
+  CNY: { pair:'USD/CNY', type:'indirect', default:7.2800,  toOMR: r => (1/r) * USD_OMR },
+  INR: { pair:'USD/INR', type:'indirect', default:84.450,  toOMR: r => (1/r) * USD_OMR },
+  PKR: { pair:'USD/PKR', type:'indirect', default:279.00,  toOMR: r => (1/r) * USD_OMR },
+  BDT: { pair:'USD/BDT', type:'indirect', default:110.00,  toOMR: r => (1/r) * USD_OMR },
+  LKR: { pair:'USD/LKR', type:'indirect', default:300.00,  toOMR: r => (1/r) * USD_OMR },
+  PHP: { pair:'USD/PHP', type:'indirect', default:60.750,  toOMR: r => (1/r) * USD_OMR },
+  THB: { pair:'USD/THB', type:'indirect', default:31.760,  toOMR: r => (1/r) * USD_OMR },
+  EGP: { pair:'USD/EGP', type:'indirect', default:50.500,  toOMR: r => (1/r) * USD_OMR },
+  ZAR: { pair:'USD/ZAR', type:'indirect', default:16.100,  toOMR: r => (1/r) * USD_OMR },
+  // GCC pegged — fixed USD crosses
+  AED: { pair:'USD/AED', type:'indirect', default:3.6725,  toOMR: r => (1/r) * USD_OMR },
+  SAR: { pair:'USD/SAR', type:'indirect', default:3.7500,  toOMR: r => (1/r) * USD_OMR },
+  QAR: { pair:'USD/QAR', type:'indirect', default:3.6400,  toOMR: r => (1/r) * USD_OMR },
+  // direct: default = foreign per 1 USD, converted via USD_OMR
+  BHD: { pair:'BHD/USD', type:'direct',   default:2.6596,  toOMR: r => r * USD_OMR },
+  KWD: { pair:'KWD/USD', type:'direct',   default:3.2530,  toOMR: r => r * USD_OMR },
+  JOD: { pair:'JOD/USD', type:'direct',   default:1.4104,  toOMR: r => r * USD_OMR },
+  OTHER: { pair:'vs USD', type:'direct',  default:1.0000,  toOMR: r => r * USD_OMR },
+};
+
+/* ── CIP FORWARD RATE (6-month tenor fixed) ─────────────────────────────────
+   Formula: Forward = Spot(OMR) × (1 + r_foreign × t) / (1 + r_base × t)
+   Rates are annualised interbank/central-bank reference rates — update quarterly.
+   OMR uses USD proxy rate (pegged at 2.6008).
+─────────────────────────────────────────────────────────────────────────── */
+const CIP_RATES = {
+  OMR: 0.0530,  // USD proxy — OMR pegged
+  USD: 0.0530,  // SOFR / Fed Funds area
+  EUR: 0.0265,  // ECB deposit rate area
+  GBP: 0.0425,  // Bank of England base
+  AED: 0.0530,  // USD-pegged
+  SAR: 0.0530,  // USD-pegged
+  KWD: 0.0400,
+  QAR: 0.0530,  // USD-pegged
+  BHD: 0.0530,  // USD-pegged
+  JOD: 0.0530,  // USD-pegged
+  JPY: 0.0050,  // Bank of Japan
+  CHF: 0.0100,  // SNB
+  AUD: 0.0435,  // RBA
+  NZD: 0.0525,  // RBNZ
+  CAD: 0.0275,  // Bank of Canada
+  SGD: 0.0350,
+  HKD: 0.0530,  // USD-pegged
+  DKK: 0.0265,  // ECB-linked
+  NOK: 0.0450,  // Norges Bank
+  SEK: 0.0225,  // Riksbank
+  INR: 0.0650,  // RBI
+  CNY: 0.0310,  // PBOC
+  PKR: 0.1200,  // SBP
+  BDT: 0.0800,
+  LKR: 0.0900,
+  PHP: 0.0625,  // BSP
+  THB: 0.0250,  // Bank of Thailand
+  EGP: 0.2750,  // CBE
+  ZAR: 0.0825,  // SARB
+};
+const CIP_TENOR_DAYS = 180; // fixed 6-month tenor
+
+function calcForwardRateCIP(spotOMR, foreignCcy, baseCcy) {
+  const t          = CIP_TENOR_DAYS / 360;
+  const r_base     = CIP_RATES[baseCcy]    ?? CIP_RATES['OMR'];
+  const r_foreign  = CIP_RATES[foreignCcy] ?? CIP_RATES['OMR'];
+  return spotOMR * (1 + r_foreign * t) / (1 + r_base * t);
+}
+
+// Helper — get OMR rate for a currency given the market pair rate entered by treasury dealing desk
+function getMidRate(ccy, enteredRate){
+  const info = CCY_INFO[ccy];
+  if(!info) return enteredRate || 1;
+  const hasCustomRate = Number(enteredRate) > 0;
+  const rate = hasCustomRate ? Number(enteredRate) : info.default;
+  const omrRate = info.toOMR(rate);
+  // Use the market reference rate as-is. No legacy buy/sell multiplier is applied.
+  return omrRate;
+}
+
+// Backwards compat — DEFAULT_RATES now derived from CCY_INFO for loan logic
+const DEFAULT_RATES = {};
+Object.keys(CCY_INFO).forEach(c => { DEFAULT_RATES[c] = CCY_INFO[c].toOMR(CCY_INFO[c].default); });
+
+const CURRENCY_OPTIONS = [
+  {v:'USD', l:'USD — US Dollars (low risk, OMR peg)'},
+  {v:'EUR', l:'EUR — Euro'},
+  {v:'GBP', l:'GBP — British Pound'},
+  {v:'AUD', l:'AUD — Australian Dollar'},
+  {v:'BDT', l:'BDT — Bangladeshi Taka'},
+  {v:'CAD', l:'CAD — Canadian Dollar'},
+  {v:'DKK', l:'DKK — Danish Krone'},
+  {v:'HKD', l:'HKD — Hong Kong Dollar'},
+  {v:'INR', l:'INR — Indian Rupee'},
+  {v:'JPY', l:'JPY — Japanese Yen'},
+  {v:'JOD', l:'JOD — Jordanian Dinar'},
+  {v:'NOK', l:'NOK — Norwegian Krone'},
+  {v:'NZD', l:'NZD — New Zealand Dollar'},
+  {v:'PKR', l:'PKR — Pakistani Rupee'},
+  {v:'SGD', l:'SGD — Singapore Dollar'},
+  {v:'SEK', l:'SEK — Swedish Krona'},
+  {v:'CHF', l:'CHF — Swiss Franc'},
+  {v:'ZAR', l:'ZAR — South African Rand'},
+  {v:'QAR', l:'QAR — Qatari Riyal'},
+  {v:'AED', l:'AED — UAE Dirham'},
+  {v:'LKR', l:'LKR — Sri Lankan Rupee'},
+  {v:'PHP', l:'PHP — Philippine Peso'},
+  {v:'CNY', l:'CNY — Chinese Yuan'},
+  {v:'THB', l:'THB — Thai Baht'},
+  {v:'EGP', l:'EGP — Egyptian Pound'},
+  {v:'KWD', l:'KWD — Kuwaiti Dinar'},
+  {v:'BHD', l:'BHD — Bahraini Dinar'},
+  {v:'SAR', l:'SAR — Saudi Riyal'},
+  {v:'OTHER', l:'Other currency'},
+];
+
+/* ── MULTI-CURRENCY ROW MANAGEMENT ─────────────── */
+let rowCounter = 0;
+
+function currencySelectHTML(id, selectedVal){
+  return `<select id="${id}" onchange="update()" style="width:100%">
+    ${CURRENCY_OPTIONS.map(o=>`<option value="${o.v}"${o.v===selectedVal?' selected':''}>${o.l}</option>`).join('')}
+  </select>`;
+}
+
+function freqSelectHTML(id){
+  return `<select id="${id}" onchange="update()" style="width:100%">
+    <option value="weekly">Weekly</option>
+    <option value="monthly" selected>Monthly</option>
+    <option value="quarterly">Quarterly</option>
+    <option value="sporadic">Sporadic / irregular</option>
+  </select>`;
+}
+
+function addCurrencyRow(defaultCcy, defaultAmt, isFirst){
+  rowCounter++;
+  const rid = rowCounter;
+  const ccy = defaultCcy || (isFirst ? 'EUR' : 'GBP');
+  const amt  = defaultAmt || (isFirst ? '20000' : '');
+  const label = isFirst ? 'Currency 1' : `Currency ${rid}`;
+
+  const div = document.createElement('div');
+  div.className = 'mc-block';
+  div.id = `mc-row-${rid}`;
+  div.innerHTML = `
+    <div class="mc-row-header">
+      <span class="mc-row-label">${label}</span>
+      ${!isFirst ? `<button class="mc-remove-btn" onclick="removeCurrencyRow(${rid})">✕ Remove</button>` : ''}
+    </div>
+    <div class="mc-row-fields">
+      <div class="field">
+        <label class="field-label">Currency</label>
+        ${currencySelectHTML(`mc-ccy-${rid}`, ccy)}
+        <div id="mc-other-wrap-${rid}" style="display:none;margin-top:6px">
+          <input type="text" id="mc-other-name-${rid}" placeholder="e.g. Turkish Lira / TRY"
+            style="width:100%;padding:9px 12px;font-size:13px;font-family:var(--font-body);color:var(--ink);background:var(--off-white);border:1.5px solid #E0E0E0;border-radius:var(--r);outline:none;"
+            oninput="update()">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Annual Spend (<span id="mc-amt-lbl-${rid}">${ccy}</span>)</label>
+        <input type="number" id="mc-amt-${rid}" value="${amt}" min="0" oninput="update()" placeholder="e.g. 20,000">
+        <div class="spot-rate-sub" id="mc-amt-omr-${rid}" style="margin-top:3px"></div>
+      </div>
+      <div class="field">
+        <label class="field-label">Invoice Frequency</label>
+        ${freqSelectHTML(`mc-freq-${rid}`)}
+      </div>
+      <div class="field">
+        <label class="field-label">Rate (<span id="mc-pair-lbl-${rid}">${ccy}/${BASE_CCY}</span>)</label>
+        <input type="number" id="mc-spot-${rid}" step="0.0001" min="0.0001"
+          placeholder="${(()=>{ const d=CCY_INFO[ccy]?.default; if(!d) return 'e.g. 1.0000'; const info=CCY_INFO[ccy]; if(info?.type==='indirect'||info?.type==='direct') return d.toFixed(4); const bpO=BASE_CCY==='OMR'?1:omrToBase(1); return (d*bpO).toFixed(5); })()}" oninput="update()">
+        <div class="spot-rate-sub" id="mc-spot-sub-${rid}">Leave blank to use default rate</div>
+      </div>
+    </div>`;
+  document.getElementById('mc-container').appendChild(div);
+
+  document.getElementById(`mc-ccy-${rid}`).addEventListener('change', function(){
+    const c = this.value;
+    const isOther = c === 'OTHER';
+    document.getElementById(`mc-other-wrap-${rid}`).style.display = isOther ? 'block' : 'none';
+    // Update annual spend label
+    const amtLbl = document.getElementById(`mc-amt-lbl-${rid}`);
+    if(amtLbl) amtLbl.textContent = isOther ? 'foreign currency' : c;
+    // Update market pair label
+    const info = CCY_INFO[c] || {};
+    const pairLbl = isOther ? 'vs USD' : `${c}/${BASE_CCY}`;
+    document.getElementById(`mc-pair-lbl-${rid}`).textContent = pairLbl;
+    const spotEl = document.getElementById(`mc-spot-${rid}`);
+    const subEl  = document.getElementById(`mc-spot-sub-${rid}`);
+    if(isOther){
+      spotEl.placeholder = 'Required — enter rate vs USD';
+      subEl.textContent  = '⚠ Please enter the rate vs USD for this currency';
+      subEl.className    = 'spot-rate-sub';
+    } else {
+      subEl.textContent  = 'Leave blank to use the live market reference rate';
+      subEl.className    = 'spot-rate-sub';
+    }
+    update();
+    // Reapply after the row's change handler so no legacy value can win.
+    applyDefaultRateSide();
+  });
+
+  update();
+}
+
+function removeCurrencyRow(rid){
+  const el = document.getElementById(`mc-row-${rid}`);
+  if(el) el.remove();
+  update();
+}
+
+function getCurrencyRows(){
+  const rows = [];
+  document.querySelectorAll('.mc-block').forEach(block => {
+    const rid = block.id.replace('mc-row-','');
+    const ccy  = document.getElementById(`mc-ccy-${rid}`)?.value;
+    const amtNative = +document.getElementById(`mc-amt-${rid}`)?.value || 0;
+    const freq = document.getElementById(`mc-freq-${rid}`)?.value || 'monthly';
+    const spotRaw = +document.getElementById(`mc-spot-${rid}`)?.value || 0; // market pair rate
+    const isOther = ccy === 'OTHER';
+    const otherName = isOther ? (document.getElementById(`mc-other-name-${rid}`)?.value.trim() || 'Other Currency') : null;
+    const info = CCY_INFO[ccy] || {};
+    // spot = the market pair rate (e.g. EUR/USD = 1.0850)
+    const spot = spotRaw > 0 ? spotRaw : (info.default || 1);
+    const spotIsCustom = spotRaw > 0;
+    // spotOMR = rate expressed as OMR per 1 unit of CCY (used for all OMR calculations)
+    const spotOMR = getMidRate(ccy, spotRaw > 0 ? spotRaw : 0);
+    const amtOMR = amtNative * spotOMR;
+    const displayCcy = isOther ? (otherName || 'OTHER') : ccy;
+    if(ccy) rows.push({rid, ccy, displayCcy, isOther, otherName, amtNative, amtOMR, freq, spot, spotOMR, spotIsCustom, info});
+  });
+  return rows;
+}
+
+/* ── TABS ──────────────────────────────────────── */
+function showTab(i){
+  document.querySelectorAll('.etab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.etab-panel').forEach((t,j)=>t.classList.toggle('active',i===j));
+}
+
+/* ── MAIN UPDATE ───────────────────────────────── */
+function update(){
+  applyDefaultRateSide();
+  const revBase  = Math.max(+document.getElementById('revenue').value||350000,1);
+  const rev      = baseToOMR(revBase); // convert base currency input → OMR for all internal calcs
+  const industry = document.getElementById('industry').value;
+  const hasLoan  = document.getElementById('hasLoan').value==='yes';
+  const loanAmt  = +document.getElementById('loanAmount').value||0;
+  const loanCcyRaw = hasLoan ? document.getElementById('loanCurrency').value : 'BASE';
+  const loanCcy    = loanCcyRaw === 'BASE' ? BASE_CCY : loanCcyRaw;
+  const loanSpotRaw = hasLoan ? (+document.getElementById('loanSpotRate').value || 0) : 0;
+  const isLoanBase  = loanCcyRaw === 'BASE' || loanCcy === BASE_CCY;
+  const isLoanOther = loanCcy === 'OTHER';
+  // Rate priority: user-entered > default
+  const loanRate    = isLoanBase ? (1 / (baseToOMR(1)||1)) * 1 : getMidRate(loanCcy, loanSpotRaw > 0 ? loanSpotRaw : 0);
+  const loanAmtOMR  = isLoanBase ? baseToOMR(loanAmt) : loanAmt * loanRate;
+  const margin   = +document.getElementById('margin').value||0.10;
+  const ratio    = +document.getElementById('hedge-ratio').value/100;
+
+  /* ── PER-ROW LABELS ─── */
+  getCurrencyRows().forEach(r=>{
+    const info = r.info || CCY_INFO[r.ccy] || {};
+    // Market pair rate hint (under spot field)
+    const subEl = document.getElementById(`mc-spot-sub-${r.rid}`);
+    if(subEl){
+      if(r.isOther && !r.spotIsCustom){
+        subEl.textContent = '⚠ Please enter the rate vs USD for this currency';
+        subEl.className = 'spot-rate-sub';
+        subEl.style.color = 'var(--warn-text)';
+      } else {
+        subEl.className = r.spotIsCustom ? 'spot-rate-sub has-value' : 'spot-rate-sub';
+        subEl.style.color = '';
+      }
+    }
+    // OMR equivalent hint under amount field
+    const amtHintEl = document.getElementById(`mc-amt-omr-${r.rid}`);
+    if(amtHintEl){
+      if(r.ccy === 'USD'){
+        amtHintEl.textContent = r.amtNative > 0 ? `≈ ${omr(r.amtOMR)} · USD pegged — minimal FX risk` : '';
+        amtHintEl.className = 'spot-rate-sub';
+        amtHintEl.style.color = 'var(--success-text)';
+      } else if(r.amtNative > 0){
+        amtHintEl.textContent = `≈ ${omr(r.amtOMR)} at current rate`;
+        amtHintEl.className = r.spotIsCustom ? 'spot-rate-sub has-value' : 'spot-rate-sub';
+        amtHintEl.style.color = '';
+      } else {
+        amtHintEl.textContent = '';
+      }
+    }
+  });
+
+  document.getElementById('loanWrap').style.display = hasLoan ? 'block' : 'none';
+  if(hasLoan){
+    const lc = document.getElementById('loanCurrency').value;
+    document.getElementById('loanCcyLabel').textContent = lc;
+    const rateWrap  = document.getElementById('loanRateWrap');
+    const ratePair  = document.getElementById('loanRatePairLabel');
+    const hintEl    = document.getElementById('loanOmrHint');
+    const spotInput = document.getElementById('loanSpotRate');
+
+    if(lc === 'OMR'){
+      // OMR loan — hide rate field entirely
+      rateWrap.style.display = 'none';
+      hintEl.textContent = '';
+    } else if(lc === 'OTHER'){
+      // Other — rate field required, warn if empty
+      rateWrap.style.display = '';
+      ratePair.textContent = `Other/${BASE_CCY}`;
+      spotInput.placeholder = 'Required';
+      spotInput.style.borderColor = loanSpotRaw > 0 ? '' : 'var(--warn-bdr)';
+      if(loanSpotRaw > 0 && loanAmt > 0){
+        hintEl.textContent = `~ ${omr(loanAmtOMR)} ${BASE_CCY} equivalent`;
+        hintEl.className = 'spot-rate-sub has-value';
+      } else {
+        hintEl.textContent = '⚠ Rate required for accurate calculation';
+        hintEl.className = 'spot-rate-sub';
+        hintEl.style.color = 'var(--warn-text)';
+      }
+    } else {
+      // Named foreign currency — rate field optional
+      rateWrap.style.display = '';
+      const loanInfo = CCY_INFO[lc] || {};
+      ratePair.textContent = `${lc}/${BASE_CCY}`;
+      const defRate = loanInfo.default ? (loanInfo.default * (BASE_CCY === 'OMR' ? 1 : omrToBase(1))).toFixed(5) : '1.00000';
+      spotInput.placeholder = `Default: ${defRate}`;
+      spotInput.style.borderColor = '';
+      if(loanSpotRaw > 0 && loanAmt > 0){
+        hintEl.textContent = `≈ ${omr(loanAmtOMR)} using your rate (${loanSpotRaw})`;
+        hintEl.className = 'spot-rate-sub has-value';
+        hintEl.style.color = '';
+      } else if(loanAmt > 0){
+        hintEl.textContent = `≈ ${omr(loanAmtOMR)} using default rate ${defRate} — override if needed`;
+        hintEl.className = 'spot-rate-sub';
+        hintEl.style.color = '';
+      } else {
+        hintEl.textContent = '';
+      }
+    }
+  }
+  document.getElementById('ratio-label').textContent = Math.round(ratio*100)+'%';
+
+  const ccyRows = getCurrencyRows();
+
+  /* ── PER-CURRENCY CALCULATIONS ─── */
+  let totalFxEff = 0;
+  const ccyData = ccyRows.map(r=>{
+    const isUSD  = r.ccy==='USD';
+    const vol    = VOL[r.ccy]||.08;
+    // amtOMR is the OMR equivalent (native amount × spot rate)
+    // USD gets residual treatment since peg eliminates most risk
+    const fxEff  = isUSD ? r.amtOMR*0.04 : r.amtOMR;
+    const move10 = fxEff*0.10;
+    const move15 = fxEff*0.15;
+    const move20 = fxEff*0.20;
+    const expLoss= fxEff*vol*0.5;
+    totalFxEff  += fxEff;
+    return {...r, isUSD, vol, fxEff, move10, move15, move20, expLoss};
+  });
+
+  /* ── AGGREGATE RISK ─── */
+  const totalExpLoss = ccyData.reduce((s,c)=>s+c.expLoss,0);
+  const commRisk     = CRISK[industry]||.05;
+  const commLoss     = rev*0.25*commRisk;
+  const irLoss       = hasLoan ? loanAmtOMR*0.02 : 0;
+  const totalRisk    = totalExpLoss+commLoss+irLoss;
+  const riskPct      = (totalRisk/rev)*100;
+  const annProfit    = rev*margin;
+  const profitMos    = annProfit/12;
+  const hasCommodity = CGOODS[industry]!==null;
+  const totalMove15  = ccyData.reduce((s,c)=>s+c.move15,0);
+  const totalMove20  = ccyData.reduce((s,c)=>s+c.move20,0);
+  const totalMove10  = ccyData.reduce((s,c)=>s+c.move10,0);
+
+  /* ── PRIMARY CURRENCY (largest non-USD exposure) ─── */
+  const nonUSD = ccyData.filter(c=>!c.isUSD);
+  const primary = nonUSD.sort((a,b)=>b.fxEff-a.fxEff)[0] || ccyData[0];
+  const primaryCcy = primary ? primary.ccy : 'USD';
+  const allUSD = ccyData.every(c=>c.isUSD);
+
+  /* ── PAIN BANNER ─── */
+  const worstMos = profitMos>0 ? (totalMove20/profitMos) : 0;
+  const move15Mos = profitMos>0 ? (totalMove15/profitMos) : 0;
+  const pb       = document.getElementById('pain-banner');
+  const headline = document.getElementById('pain-headline');
+  const sub      = document.getElementById('pain-sub');
+
+  if(allUSD){
+    pb.className='pain-banner pb-warn';
+    headline.innerHTML=`Your USD transactions carry almost no exchange rate risk — but other exposures may still apply.`;
+    sub.innerHTML=`The OMR has been pegged to the USD at a fixed rate since 1986. USD payments are effectively shielded. If you hold EUR, GBP, CNY, or commodity-linked costs, add those below to see your real exposure.`;
+    pb.style.borderLeftColor='#F59E0B';
+  } else if(riskPct>8){
+    pb.className='pain-banner pb-red';
+    const ccyList = nonUSD.map(c=>c.ccy).join(', ');
+    headline.innerHTML=`In a year like 2022 or 2015, exchange rates alone could have wiped out <span>${worstMos.toFixed(1)} months of your profit.</span>`;
+    sub.innerHTML=`A <strong>20% adverse move across your ${ccyList} payments</strong> would cost <strong>${omr(totalMove20)}</strong> — with a ${p(margin*100)} margin, that is <strong>${worstMos.toFixed(1)} months of profit gone</strong>. Every month you wait is another month unprotected.`;
+    pb.style.borderLeftColor='var(--red)';
+  } else if(riskPct>4){
+    pb.className='pain-banner pb-warn';
+    headline.innerHTML=`A 15% rate shift could cost you <span>${omr(totalMove15)}</span> — equivalent to <span>${move15Mos.toFixed(1)} months of profit.</span>`;
+    sub.innerHTML=`That is not a worst-case scenario — it is a typical year-on-year move for the currencies you are exposed to. Protecting against it costs nothing upfront and takes a single conversation with your bank.`;
+    pb.style.borderLeftColor='#F59E0B';
+  } else {
+    pb.className='pain-banner pb-green';
+    headline.innerHTML=`Your current exposure would cost <span>${omr(totalMove15)}</span> in a significant rate move — roughly <span>${move15Mos.toFixed(1)} months of profit.</span>`;
+    sub.innerHTML=`That is manageable at your current scale — but worth monitoring. If your foreign currency spend grows, or your margins tighten, hedging becomes significantly more valuable. Ask your bank to review when spend exceeds ${omr(rev*0.15)}.`;
+    pb.style.borderLeftColor='var(--success-bdr)';
+  }
+
+  /* ── USD NOTE ─── */
+  const usdDiv = document.getElementById('usd-note');
+  const hasUSD = ccyData.some(c=>c.isUSD);
+  if(hasUSD && !allUSD){
+    usdDiv.style.display='block';
+    usdDiv.innerHTML=`<div class="info-pill"><span class="ip-icon">ℹ</span><div>Default spot rates are shown from the client perspective: importer-style cases default to the rate used when the client is buying foreign currency, while exporter cases default to the rate used when the client is selling foreign currency. These remain indicative public reference rates for education and scenario analysis only; executable hedge pricing still requires Treasury / treasury dealing desk confirmation.</div></div>`;
+  } else if(allUSD){
+    usdDiv.style.display='block';
+    usdDiv.innerHTML=`<div class="info-pill"><span class="ip-icon">ℹ</span><div><strong>OMR/USD peg protection:</strong> All your selected currencies are USD — these carry almost no FX risk. Add EUR, GBP, CNY, or INR exposures if applicable, or review your commodity and interest rate risk below.</div></div>`;
+  } else {
+    usdDiv.style.display='none';
+  }
+
+  /* ── STORE BREAKDOWN FOR MODAL ─── */
+  window._riskBreakdown = {
+    fx:   totalExpLoss,
+    ir:   irLoss,
+    comm: commLoss,
+    total: totalRisk,
+    loanCcy, loanAmt, loanAmtOMR,
+    hasCommodity, hasLoan,
+    industry
+  };
+  // Store full state for PDF insight generation
+  window._pdfState = {
+    rev, margin, riskPct, totalFxEff, totalRisk,
+    totalMove15, totalMove20, annProfit, profitMos,
+    ccyData: ccyData.map(c=>({
+      ccy: c.ccy, displayCcy: c.displayCcy, isUSD: c.isUSD, isOther: c.isOther,
+      fxEff: c.fxEff, amtNative: c.amtNative, vol: c.vol, freq: c.freq,
+      move15: c.move15
+    })),
+    allUSD, hasLoan, loanAmtOMR, hasCommodity, industry
+  };
+
+  /* ── METRICS ─── */
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric ${riskPct>8?'danger':riskPct>4?'warn':'ok'}">
+      <div class="m-lbl">Total FX exposure</div>
+      <div class="m-val">${omr(totalFxEff)}</div>
+      <div class="m-sub">${ccyData.length} currenc${ccyData.length===1?'y':'ies'} · annual</div>
+    </div>
+    <div class="metric ${riskPct>8?'danger':riskPct>4?'warn':'ok'} clickable" onclick="openRiskModal()" title="Click to see breakdown">
+      <div class="m-lbl">Combined risk estimate</div>
+      <div class="m-val">${omr(totalRisk)}</div>
+      <div class="m-sub">FX + commodity + interest rate</div>
+    </div>
+    <div class="metric ${riskPct>8?'danger':riskPct>4?'warn':'ok'}">
+      <div class="m-lbl">Risk as % of revenue</div>
+      <div class="m-val">${p(riskPct)}</div>
+      <div class="m-sub">${p(riskPct)} of annual revenue exposed</div>
+    </div>`;
+
+  /* ── RISK BAR ─── */
+  const barPct = Math.min((riskPct/25)*100,100);
+  const bar=document.getElementById('risk-bar');
+  requestAnimationFrame(()=>{ bar.style.width=barPct+'%'; });
+  bar.style.backgroundColor=riskPct>8?'var(--red)':riskPct>4?'#F59E0B':'var(--success-bdr)';
+  document.getElementById('risk-pct-label').textContent=p(riskPct)+' of revenue at risk';
+
+  /* ── VERDICT ─── */
+  let vClass,vTitle,vText;
+  if(allUSD){
+    vClass='vb-green';vTitle='USD transactions are protected by the OMR peg';
+    vText=`Your USD exposure carries minimal FX risk. Focus on any non-USD invoices, and review your commodity and interest rate exposures below.`;
+  } else if(riskPct>8){
+    vClass='vb-red';vTitle='Consider hedging now — the cost of waiting is measurable';
+    vText=`<strong>Hedging at least 60–70% of your foreign currency payments this quarter</strong> would protect you from the bulk of this exposure. Your combined non-USD exposure is ${omr(totalFxEff)}. In a 15% adverse move, that costs you ${omr(totalMove15)}. The cost of not hedging — in a year like 2022 or 2015 — could be ${omr(totalMove15)} or more.`;
+  } else if(riskPct>4){
+    vClass='vb-warn';vTitle='Hedging is worth a conversation with your bank';
+    vText=`<strong>A 50% hedge on your foreign currency invoices</strong> covers your downside without giving up the upside if rates move in your favour. A rolling 3-month forward programme with your bank can be set up in a single meeting — zero upfront cost.`;
+  } else {
+    vClass='vb-green';vTitle='Your exposure is contained at current scale';
+    vText=`Based on your numbers, a significant rate move is manageable. Hedging is still worth considering if your margins are tight or your foreign currency spend is growing. Ask your treasury dealing desk to review when spend exceeds ${omr(rev*0.15)}.`;
+  }
+  document.getElementById('verdict-box').innerHTML=`<div class="verdict-box ${vClass}"><div class="verdict-title">${vTitle}</div><div class="verdict-text">${vText}</div></div>`;
+
+  // Forward rate: CIP-based — see calcForwardRateCIP()
+
+  /* ── PER-CURRENCY BREAKDOWN TABLE ─── */
+  const brkSection = document.getElementById('ccyBreakdownSection');
+  if(ccyData.length > 1){
+    brkSection.style.display = 'block';
+    document.getElementById('ccy-breakdown-body').innerHTML = ccyData.map(c=>{
+      const riskLvl = c.isUSD ? `<span class="badge b-ok">Pegged</span>` :
+        (c.fxEff/totalFxEff)>0.5 ? `<span class="badge b-bad">Primary</span>` :
+        (c.fxEff/totalFxEff)>0.25 ? `<span class="badge b-warn">Significant</span>` :
+        `<span class="badge b-neu">Secondary</span>`;
+      const ccyLabel = c.isOther ? c.otherName || 'Other' : c.ccy;
+      const ccySub   = c.isOther ? '' : `<span style="color:var(--grey-mid);font-size:12px">${CNAME[c.ccy]||''}</span>`;
+      const nativeAmt = c.amtNative > 0
+        ? `<strong>${c.displayCcy} ${Math.round(c.amtNative).toLocaleString('en-OM')}</strong>`
+        : '<span style="color:var(--grey-light)">—</span>';
+      return `<tr>
+        <td><strong>${ccyLabel}</strong> ${ccySub}</td>
+        <td style="font-variant-numeric:tabular-nums">${nativeAmt}</td>
+        <td style="font-variant-numeric:tabular-nums;color:var(--grey-dark)">${omr(c.amtOMR)}</td>
+        <td>${FREQ_LABEL[c.freq]}</td>
+        <td style="font-variant-numeric:tabular-nums;font-weight:600;color:var(--grey-dark)">
+          ${(CCY_INFO[c.ccy]?.pair||c.ccy+'/USD')} = ${c.spot.toFixed(5)}
+          <span style="font-size:10px;color:var(--grey-mid);display:block">≈ ${BASE_CCY} ${(c.spotOMR * (BASE_CCY === 'OMR' ? 1 : omrToBase(1))).toFixed(5)} ${c.spotIsCustom?'<span style="color:var(--success-text)">✓ custom</span>':'<span style="color:var(--grey-light)">default</span>'}</span>
+        </td>
+        <td style="font-variant-numeric:tabular-nums">${c.isUSD?'<span style="color:var(--grey-light)">—</span>':omr(c.move10)}</td>
+        <td style="font-variant-numeric:tabular-nums;font-weight:600;color:var(--red-dark)">${c.isUSD?'<span style="color:var(--grey-light)">—</span>':omr(c.move15)}</td>
+        <td>${c.isUSD?'~2% (pegged)':c.isOther?`~10% (est.)`:`${Math.round(c.vol*100)}%`}</td>
+        <td>${riskLvl}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    brkSection.style.display = 'none';
+  }
+
+  /* ── DECISION DIRECTIVES ─── */
+  let directives='';
+  const hedgeableCcys = ccyData.filter(c=>!c.isUSD && c.fxEff>5000);
+  if(hedgeableCcys.length > 0){
+    const recRatio = riskPct>8?'60–70%':riskPct>4?'50%':'30–40%';
+    const recFactor= riskPct>8?.65:riskPct>4?.50:.35;
+    const recAmt   = totalFxEff*recFactor;
+    const ccyNames = hedgeableCcys.map(c=>c.ccy).join(', ');
+    // Build per-currency forward detail
+    const ccyDetails = hedgeableCcys.map(c=>{
+      const freqText = {weekly:'each week',monthly:'each month',quarterly:'each quarter',sporadic:'for each confirmed invoice'}[c.freq];
+      const cRecAmt = c.fxEff*recFactor;
+      const label = c.isOther ? (c.otherName||'Other') : c.ccy;
+      return `${label}: hedge approx. <strong>${omr(cRecAmt)}/yr</strong> (${omr(cRecAmt/12)} ${freqText})`;
+    }).join('<br>');
+    directives+=`<div class="directive">
+      <div class="dir-head"><span class="dir-tag">FX Risk</span> FX forward contracts — do this now</div>
+      <div class="dir-body">Your combined non-USD exposure is <strong>${omr(totalFxEff)}</strong> — a 15% adverse move costs you <strong>${omr(totalMove15)}</strong>. Hedge at least <strong>${recRatio}</strong> of each currency:<br><br>${ccyDetails}<br><br>Action: Ask your bank or broker to set up a rolling FX forward programme covering your next 3–6 months of confirmed invoices across all currencies. Zero upfront cost. Takes one meeting.</div>
+    </div>`;
+  } else if(allUSD){
+    directives+=`<div class="directive green"><div class="dir-head"><span class="dir-tag" style="background:var(--success-bdr)">USD</span> OMR/USD peg — no immediate action needed</div><div class="dir-body">Your USD transactions are protected by the OMR/USD peg at 2.6008. No hedging required for direct USD payments. <strong>Review if you hold EUR, GBP, CNY, or INR invoices</strong> — those carry full FX risk.</div></div>`;
+  }
+  if(hasCommodity){
+    const cg=CGOODS[industry];
+    directives+=`<div class="directive amber">
+      <div class="dir-head"><span class="dir-tag" style="background:var(--gold)">Commodity</span> ${cg} price risk — set up alerts immediately</div>
+      <div class="dir-body">Your industry is directly exposed to <strong>${cg}</strong> price changes. Ask your treasury dealing desk to activate price threshold alerts at your current cost baseline. When prices move more than <strong>10% above baseline</strong>, your provider will contact you with a ready-to-execute hedge recommendation.<br><br>Estimated annual commodity risk: <strong>${omr(commLoss)}</strong>.</div>
+    </div>`;
+  }
+  const loanThresholdOMR = 80000;
+  if(hasLoan && loanAmtOMR>loanThresholdOMR){
+    const loanDisplay = isLoanBase ? omr(loanAmt) : `${loanCcy.toUpperCase()} ${Math.round(loanAmt).toLocaleString()} (≈ ${omr(loanAmtOMR)})`;
+    directives+=`<div class="directive">
+      <div class="dir-head"><span class="dir-tag">Interest Rate</span> Interest rate swap — worth discussing</div>
+      <div class="dir-body">A 2% rate rise on your <strong>${loanDisplay} loan</strong> adds <strong>${omr(loanAmtOMR*0.02)} per year</strong> to your costs. An interest rate swap converts your variable rate into a fixed rate — your repayments become predictable regardless of how benchmark rates move. Contact your bank for a formal swap quote.</div>
+    </div>`;
+  }
+  if(!directives){
+    directives=`<div class="directive green"><div class="dir-head"><span class="dir-tag" style="background:var(--success-bdr)">Low Risk</span> No urgent hedging action required</div><div class="dir-body">Based on your current numbers, your financial risk is within manageable bounds. We recommend reviewing annually — or immediately if your foreign currency spend increases significantly.</div></div>`;
+  }
+  document.getElementById('decision-body').innerHTML=directives;
+
+  /* ── SAVING PANEL ─── */
+  const saved = totalMove15*ratio;
+  const open  = totalFxEff*(1-ratio);
+  document.getElementById('saving-panel').innerHTML=`
+    At <strong>${Math.round(ratio*100)}% hedge ratio</strong> you protect <strong>${omr(totalFxEff*ratio)}</strong> of your combined FX exposure.<br>
+    In a 15% adverse move, you are protected from <span class="saving-highlight">${omr(saved)}</span> of additional cost.<br>
+    The remaining <strong>${omr(open)}</strong> stays open — you benefit if rates move in your favour on that portion.
+    ${profitMos>0?`<br>The <strong>${omr(saved)}</strong> you protect represents <strong>${mo(saved/profitMos).toFixed(1)} months of profit</strong> preserved.`:''}
+  `;
+
+  /* ── ACTION STEPS ─── */
+  const steps=[];
+  steps.push({title:'Book your free 30-minute FX risk review',body:`Contact your bank's treasury or corporate team today. Bring your last 3 months of foreign currency invoices or payment records. This single meeting is all it takes to get started.`});
+  hedgeableCcys.forEach(c=>{
+    const label    = c.isOther ? (c.otherName||'Other Currency') : c.ccy;
+    const fullName = c.isOther ? (c.otherName||'Other Currency') : (CNAME[c.ccy]||c.ccy);
+    steps.push({title:`Lock in your first ${label} forward contract`,body:`For your next confirmed ${fullName} invoice above your bank’s minimum hedge amount, ask your treasury dealing desk for a forward quote in your selected base currency. Once you accept the quoted rate for the settlement date, the hedge can be booked under your standard dealing documentation.`});
+  });
+  if(hasCommodity) steps.push({title:`Activate ${CGOODS[industry]} price alerts`,body:`Ask your treasury dealing desk to register your current ${CGOODS[industry]} cost baseline in your provider's alert system. When prices move more than 10% above that level, you will receive a direct call with a ready-to-execute recommendation.`});
+  if(hasLoan&&loanAmtOMR>loanThresholdOMR) steps.push({title:'Request an interest rate swap quote',body:`Ask your treasury dealing desk to refer you to the your bank's treasury team for a formal interest rate swap quote on your ${isLoanBase?omr(loanAmt):`${loanCcy} ${Math.round(loanAmt).toLocaleString()} (≈ ${omr(loanAmtOMR)})`} facility. You will receive a one-page summary with the fixed swap rate and protection period.`});
+  steps.push({title:'Set your annual hedging review date',body:`Schedule a 30-minute annual review with your treasury dealing desk. They will check your actual FX spend against your hedges, identify any gaps, and recommend adjustments for the year ahead. Consistency is what protects you over time.`});
+  document.getElementById('action-steps').innerHTML=steps.map((s,i)=>`
+    <li class="step-item">
+      <span class="step-num">${i+1}</span>
+      <div class="step-content">
+        <div class="step-title">${s.title}</div>
+        <div class="step-body">${s.body}</div>
+      </div>
+    </li>`).join('');
+
+  /* ── HEDGED VS UNHEDGED — primary always shown, others collapsible ─── */
+  const spotSection = document.getElementById('spotScenarioSection');
+  const nonUSDWithAmt = nonUSD.filter(c => c.amtNative > 0);
+  if(nonUSDWithAmt.length > 0){
+    spotSection.style.display = 'block';
+    // Sort by fxEff so primary is always the largest exposure
+    const sorted = [...nonUSDWithAmt].sort((a,b) => b.fxEff - a.fxEff);
+    window._primaryCcy    = sorted[0];
+    window._otherCcys     = sorted.slice(1);
+    window._profitMos     = profitMos;
+    // Render primary table
+    renderSpotScenario(sorted[0], 'spot-scenario-body', 'sss-rate', 'sss-fwd-rate', 'sss-primary-label');
+    // Render other currencies
+    const otherSection = document.getElementById('otherCcyScenarioSection');
+    const otherContainer = document.getElementById('other-ccy-tables');
+    if(sorted.length > 1){
+      otherSection.style.display = 'block';
+      otherContainer.innerHTML = sorted.slice(1).map((c, i) => {
+        const ccyLabel = c.isOther ? (c.otherName||'Other') : c.ccy;
+        return `
+          <div style="margin-bottom:20px;">
+            <div class="spot-scenario-header" style="margin-bottom:0;border-radius:var(--r) var(--r) 0 0;">
+              <span style="font-size:16px">📍</span>
+              <span class="ssh-title"><strong>${ccyLabel}</strong></span>
+              <span class="ssh-rate">Spot: <strong id="other-spot-${i}">—</strong> · Forward rate: <strong id="other-fwd-${i}">—</strong></span>
+            </div>
+            <div class="spot-tbl-wrap" style="border-radius:0 0 var(--r) var(--r);">
+              <table>
+                <thead><tr>
+                  <th>Scenario</th><th>Market rate</th><th>Rate vs spot</th>
+                  <th>Cost if unhedged (OMR)</th><th>Cost if hedged (OMR)</th>
+                  <th>You save / extra cost</th><th>Months of profit</th>
+                </tr></thead>
+                <tbody id="other-body-${i}"></tbody>
+              </table>
+            </div>
+          </div>`;
+      }).join('');
+      // Populate each other currency table
+      sorted.slice(1).forEach((c, i) => {
+        renderSpotScenario(c, `other-body-${i}`, `other-spot-${i}`, `other-fwd-${i}`, null);
+      });
+    } else {
+      otherSection.style.display = 'none';
+    }
+  } else {
+    spotSection.style.display = 'none';
+  }
+  
+}
+
+/* ── RENDER HEDGED VS UNHEDGED TABLE FOR A GIVEN CURRENCY ─── */
+function renderSpotScenario(spotCcy, bodyId, spotId, fwdId, labelId){
+  if(!spotCcy) return;
+  const profitMos   = window._profitMos   || 0;
+
+  const ccySpot     = spotCcy.spotOMR;   // OMR per 1 unit — internal calc unit throughout
+  const ccyPairLabel = spotCcy.isOther ? `vs ${BASE_CCY}` : `${spotCcy.ccy}/${BASE_CCY}`;
+  // Rate expressed in base currency: CCY/BASE = (CCY/OMR) / (BASE/OMR)
+  // BASE/OMR = omrToBase(1) i.e. how many base units equal 1 OMR
+  const basePerOMR   = BASE_CCY === 'OMR' ? 1 : omrToBase(1);
+  const ccySpotBase  = ccySpot * basePerOMR;   // e.g. EUR/AED = 0.4566 * 3.6725 ≈ 3.985
+  // CIP-based 6-month forward rate (OMR internally, then convert for display)
+  const ccyFwdRate    = calcForwardRateCIP(ccySpot, spotCcy.ccy, BASE_CCY);
+  const ccyFwdBase    = ccyFwdRate * basePerOMR;
+  const fxUnits       = spotCcy.amtNative;
+  const hedgedCost    = fxUnits * ccyFwdRate;  // locked at 6M CIP forward — OMR for cost calcs
+
+  if (spotId && document.getElementById(spotId)) {
+    document.getElementById(spotId).textContent =
+      `${ccyPairLabel} ${ccySpotBase.toFixed(5)}`;
+  }
+
+  if (fwdId && document.getElementById(fwdId)) {
+    document.getElementById(fwdId).textContent =
+      `${ccyPairLabel} ${ccyFwdBase.toFixed(5)} (6M CIP)`;
+  }
+
+  if(labelId) document.getElementById(labelId).textContent = spotCcy.isOther ? (spotCcy.otherName||'Other') : spotCcy.ccy;
+
+  const scenarios = [
+    { label:'Severe favourable move',       pct:-0.15,  cls:'b-ok',  best:true  },
+    { label:'Significant favourable move',  pct:-0.10,  cls:'b-ok'              },
+    { label:'Moderate favourable move',     pct:-0.05,  cls:'b-ok'              },
+    { label:'Rates stay at today\'s spot',  pct:0,      cls:'b-neu'             },
+    { label:'Moderate adverse move',        pct:0.05,   cls:'b-warn'            },
+    { label:'Significant adverse move',     pct:0.10,   cls:'b-warn'            },
+    { label:'Severe adverse move',          pct:0.15,   cls:'b-bad', worst:true },
+  ];
+
+  document.getElementById(bodyId).innerHTML = scenarios.map(s => {
+    const marketRateOMR  = ccySpot * (1 + s.pct);          // shifted OMR rate — for cost calcs
+    const marketRateBase = marketRateOMR * basePerOMR;      // same rate in base currency — for display
+    const unhedgedCost   = fxUnits * marketRateOMR;
+    const saving         = unhedgedCost - hedgedCost;
+
+    const pctLabel = s.pct === 0 ? '0%' : (s.pct > 0 ? `+${Math.round(s.pct*100)}%` : `${Math.round(s.pct*100)}%`);
+    const rowClass = s.worst ? ' class="worst-row"' : s.best ? ' class="best-row"' : '';
+
+    const unhedgedCell = `<span style="font-variant-numeric:tabular-nums;font-weight:600;color:${s.pct > 0 ? 'var(--red-dark)' : s.pct < 0 ? 'var(--success-text)' : 'var(--grey-dark)'}">${omr(unhedgedCost)}</span>`;
+    const hedgedCell   = `<span style="font-variant-numeric:tabular-nums;font-weight:700;color:#3B82F6">${omr(hedgedCost)}</span>`;
+
+    let savingCell, mosCell;
+    if(saving > 0){
+      savingCell = `<span style="color:var(--success-text);font-weight:700">✓ Save ${omr(saving)}</span>`;
+      mosCell    = profitMos > 0 ? `<span style="color:var(--success-text);font-weight:600">${mo(saving/profitMos).toFixed(1)} mo protected</span>` : '—';
+    } else if(saving < 0){
+      savingCell = `<span style="color:var(--grey-dark);font-weight:600">↓ Pay ${omr(-saving)} more</span>`;
+      mosCell    = profitMos > 0 ? `<span style="color:var(--grey-mid)">${mo(-saving/profitMos).toFixed(1)} mo foregone</span>` : '—';
+    } else {
+      savingCell = '<span style="color:var(--grey-mid)">—</span>';
+      mosCell    = '—';
+    }
+
+    return `<tr${rowClass}>
+      <td style="font-size:13px">${s.label}
+        ${s.worst ? ' <span style="font-size:11px;color:var(--red);font-weight:600">← worst case unhedged</span>'         : ''}
+        ${s.best  ? ' <span style="font-size:11px;color:var(--success-text);font-weight:600">← best case unhedged</span>' : ''}
+      </td>
+      <td style="font-variant-numeric:tabular-nums;font-weight:600">${marketRateBase.toFixed(5)}</td>
+      <td><span class="badge ${s.cls}">${pctLabel}</span></td>
+      <td>${unhedgedCell}</td>
+      <td>${hedgedCell}</td>
+      <td>${savingCell}</td>
+      <td>${mosCell}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── RISK BREAKDOWN MODAL ──────────────────────── */
+function openRiskModal(){
+  const d = window._riskBreakdown;
+  if(!d) return;
+  const total = d.total || 1;
+
+  const rows = [
+    {
+      icon: '💱', cls: 'fx',
+      name: 'FX Risk',
+      desc: 'Indicative downside risk from adverse exchange rate movements across all foreign currencies',
+      amt: d.fx,
+      pct: (d.fx/total*100).toFixed(1)
+    },
+    {
+      icon: '📈', cls: 'ir',
+      name: 'Interest Rate Risk',
+      desc: d.hasLoan
+        ? `Based on a 2% rate rise on your ${d.isLoanBase?omr(d.loanAmt):`${d.loanCcy} ${Math.round(d.loanAmt).toLocaleString()} (≈ ${omr(d.loanAmtOMR)})`} loan`
+        : 'No variable-rate loan entered',
+      amt: d.ir,
+      pct: (d.ir/total*100).toFixed(1)
+    },
+    {
+      icon: '🌾', cls: 'comm',
+      name: 'Commodity Price Risk',
+      desc: d.hasCommodity
+        ? `Estimated exposure to ${CGOODS[d.industry]} price volatility based on your industry`
+        : 'Your industry has minimal direct commodity exposure',
+      amt: d.comm,
+      pct: (d.comm/total*100).toFixed(1)
+    }
+  ];
+
+  document.getElementById('modal-rows').innerHTML = rows.map(r=>`
+    <div class="risk-breakdown-row">
+      <div class="rbd-icon ${r.cls}">${r.icon}</div>
+      <div class="rbd-label">
+        <div class="rbd-name">${r.name}</div>
+        <div class="rbd-desc">${r.desc}</div>
+        <div class="rbd-bar-track"><div class="rbd-bar-fill" style="width:${r.pct}%;background:${r.cls==='fx'?'var(--red)':r.cls==='ir'?'var(--warn-bdr)':'var(--gold)'}"></div></div>
+      </div>
+      <div style="text-align:right">
+        <div class="rbd-amount">${omr(r.amt)}</div>
+        <div class="rbd-pct">${r.pct}% of total</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('modal-total-val').textContent = omr(d.total);
+  document.getElementById('riskModal').classList.add('open');
+}
+
+/* ── COLLAPSE TOGGLES ──────────────────────────── */
+function toggleCollapse(key){
+  const body    = document.getElementById(key+'Body');
+  const chevron = document.getElementById(key+'Chevron');
+  const btn     = document.getElementById(key+'Toggle');
+  const isOpen  = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  chevron.classList.toggle('open', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+}
+
+function toggleMethodology(){
+  const body    = document.getElementById('methodologyBody');
+  const chevron = document.getElementById('methodologyChevron');
+  const btn     = document.getElementById('methodologyBtn');
+  const isOpen  = body.style.display !== 'none';
+  body.style.display    = isOpen ? 'none' : 'block';
+  chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+  btn.querySelector('span').textContent = isOpen ? 'How is this calculated?' : 'Hide methodology';
+}
+
+function closeRiskModal(e){
+  if(e.target === document.getElementById('riskModal')){
+    document.getElementById('riskModal').classList.remove('open');
+  }
+}
+
+/* ── CLIENT INFO + PDF ─────────────────────────── */
+function onClientInput(){
+  const company = document.getElementById('ci-company').value.trim();
+  const name    = document.getElementById('ci-name').value.trim();
+  const phone   = document.getElementById('ci-phone').value.trim();
+  const email   = document.getElementById('ci-email').value.trim();
+  const title   = document.getElementById('ci-title').value.trim();
+  const city    = document.getElementById('ci-city').value.trim();
+  const isReady = company && name && phone && email;
+  const btn     = document.getElementById('pdfBtn');
+  const compEl  = document.getElementById('pdf-bar-company');
+  const subEl   = document.getElementById('pdf-bar-sub');
+  if(isReady){
+    compEl.textContent = company;
+    subEl.textContent  = [name, title, phone, email, city].filter(Boolean).join(' · ');
+    btn.disabled       = false;
+    btn.style.background  = 'var(--red)';
+    btn.style.cursor      = 'pointer';
+  } else {
+    compEl.textContent = company || 'Complete your details to download';
+    const miss = [];
+    if(!company) miss.push('company name');
+    if(!name)    miss.push('contact name');
+    if(!phone)   miss.push('phone');
+    if(!email)   miss.push('email');
+    subEl.textContent  = miss.length ? `Still needed: ${miss.join(', ')}` : '';
+    btn.disabled       = true;
+    btn.style.background  = '#ccc';
+    btn.style.cursor      = 'not-allowed';
+  }
+}
+
+function downloadPDF(){
+  const company  = document.getElementById('ci-company').value.trim();
+  const name     = document.getElementById('ci-name').value.trim();
+  const email    = document.getElementById('ci-email').value.trim();
+  const phone    = document.getElementById('ci-phone').value.trim();
+  const city     = document.getElementById('ci-city').value.trim();
+  if(!company) return;
+
+  sendLead();
+
+  // ── Pull live computed values from the page ──
+  const headline  = document.getElementById('pain-headline')?.innerHTML || '';
+  const sub       = document.getElementById('pain-sub')?.innerHTML || '';
+  const metricsEl = document.getElementById('metrics');
+  const verdictEl = document.getElementById('verdict-box');
+  const riskPctLbl= document.getElementById('risk-pct-label')?.textContent || '';
+  const barEl     = document.getElementById('risk-bar');
+  const barW      = barEl ? barEl.style.width : '0%';
+  const barColor  = barEl ? barEl.style.backgroundColor : '#22c55e';
+  const decBodyEl = document.getElementById('decision-body');
+
+  // Metrics
+  const mEls = metricsEl ? metricsEl.querySelectorAll('.metric') : [];
+  const metrics = Array.from(mEls).map(m => ({
+    lbl:   m.querySelector('.m-lbl')?.textContent || '',
+    val:   m.querySelector('.m-val')?.textContent || '',
+    sub:   m.querySelector('.m-sub')?.textContent || '',
+    cls:   m.classList.contains('danger') ? 'danger' : m.classList.contains('warn') ? 'warn' : ''
+  }));
+
+  // Verdict
+  const vBox = verdictEl?.querySelector('.verdict-box');
+  const vCls = vBox?.classList.contains('vb-red') ? 'red' : vBox?.classList.contains('vb-warn') ? 'warn' : 'green';
+  const vTitle = vBox?.querySelector('.verdict-title')?.textContent || '';
+  const vText  = vBox?.querySelector('.verdict-text')?.innerHTML || '';
+
+  // Directives
+  const dirEls = decBodyEl ? decBodyEl.querySelectorAll('.directive') : [];
+  const directives = Array.from(dirEls).map(d => ({
+    cls:  d.classList.contains('amber') ? 'amber' : d.classList.contains('green') ? 'green' : '',
+    head: d.querySelector('.dir-head')?.innerHTML || '',
+    body: d.querySelector('.dir-body')?.innerHTML || ''
+  }));
+
+  // Scenario table — primary currency
+  const scenarioSection = document.getElementById('spotScenarioSection');
+  let scenarioHTML = '';
+  if(scenarioSection && scenarioSection.style.display !== 'none'){
+    const primaryLbl = document.getElementById('sss-primary-label')?.textContent || '';
+    const spotRate   = document.getElementById('sss-rate')?.textContent || '';
+    const fwdRate    = document.getElementById('sss-fwd-rate')?.textContent || '';
+    const tBody      = document.getElementById('spot-scenario-body');
+    if(tBody){
+      const rows = Array.from(tBody.querySelectorAll('tr')).map(tr => {
+        const tds = tr.querySelectorAll('td');
+        const cls = tr.classList.contains('worst-row') ? 'tr-worst' :
+                    tr.classList.contains('best-row')  ? 'tr-best'  :
+                    tr.classList.contains('zero-row')  ? 'tr-zero'  : '';
+        const cells = Array.from(tds).map(td => `<td>${td.innerHTML}</td>`).join('');
+        return `<tr class="${cls}">${cells}</tr>`;
+      }).join('');
+      scenarioHTML = `
+        <div class="pdf-table-label">${primaryLbl} <span>primary exposure · Spot: ${spotRate} · Forward: ${fwdRate}</span></div>
+        <div class="pdf-table-wrap">
+          <table class="pdf-tbl">
+            <thead><tr>
+              <th>Scenario</th><th>Market rate</th><th>vs Spot</th>
+              <th>Cost unhedged</th><th>Cost hedged</th><th>You save / extra</th><th>Profit months</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+  }
+
+  // ── INSIGHT GENERATION from window._pdfState ──
+  const S = window._pdfState || {};
+  const ccyData    = S.ccyData    || [];
+  const rev        = S.rev        || 1;
+  const margin     = S.margin     || 0.10;
+  const riskPct    = S.riskPct    || 0;
+  const totalFxEff = S.totalFxEff || 0;
+  const totalMove15= S.totalMove15|| 0;
+  const totalMove20= S.totalMove20|| 0;
+  const profitMos  = S.profitMos  || 1;
+  const allUSD     = S.allUSD     || false;
+  const hasLoan    = S.hasLoan    || false;
+  const loanAmtOMR = S.loanAmtOMR || 0;
+  const hasCommodity = S.hasCommodity || false;
+  const industry   = S.industry   || '';
+
+  const marginPct  = Math.round(margin * 100);
+  const move15Mos  = profitMos > 0 ? totalMove15 / profitMos : 0;
+  const move20Mos  = profitMos > 0 ? totalMove20 / profitMos : 0;
+  const fxVsRev    = totalFxEff / rev * 100;
+
+  // Non-USD currencies sorted by exposure share
+  const nonUSD = ccyData.filter(c => !c.isUSD && c.fxEff > 0)
+                         .sort((a,b) => b.fxEff - a.fxEff);
+  const top1   = nonUSD[0] || null;
+  const top2   = nonUSD[1] || null;
+  const top1Pct = top1 && totalFxEff > 0 ? Math.round(top1.fxEff / totalFxEff * 100) : 0;
+  const top2Pct = top2 && totalFxEff > 0 ? Math.round(top2.fxEff / totalFxEff * 100) : 0;
+
+  // High-vol currencies (annual vol >= 9%)
+  const HIGH_VOL = ['GBP','JPY','INR','NZD','AUD','ZAR','TRY','EGP','PKR','BDT','LKR'];
+  const highVolExposed = nonUSD.filter(c => HIGH_VOL.includes(c.ccy));
+
+  // Subheadline: "FX exposure ≈ X months of profit"
+  const subheadline = allUSD
+    ? 'USD-only exposure — peg protection applies'
+    : move15Mos < 0.5
+      ? `FX exposure ≈ less than 1 month of profit`
+      : `FX exposure ≈ ${move15Mos.toFixed(1)} months of profit`;
+
+  // ── 1. EXECUTIVE SUMMARY ──
+  let execSummary = '';
+  if(allUSD){
+    execSummary = `${company} holds USD-denominated foreign currency exposure which, due to the OMR/USD peg fixed since 1986, carries minimal direct exchange rate risk. No immediate FX hedging action is required for USD transactions. However, any non-USD invoices, commodity-linked costs, or interest rate exposures should be reviewed separately.`;
+  } else {
+    let ccyConcentration = '';
+    if(top1 && top2){
+      ccyConcentration = `Exposure is concentrated in ${top1.displayCcy || top1.ccy} (${top1Pct}% of total) and ${top2.displayCcy || top2.ccy} (${top2Pct}%), increasing sensitivity to movements in these pairs.`;
+    } else if(top1){
+      ccyConcentration = `Exposure is concentrated in ${top1.displayCcy || top1.ccy}, which accounts for ${top1Pct}% of total foreign currency exposure.`;
+    }
+
+    const marginComment = margin <= 0.08
+      ? `With a ${marginPct}% profit margin, the business has limited capacity to absorb unplanned FX costs without a direct impact on net profit.`
+      : `At a ${marginPct}% margin, the business has some capacity to absorb moderate FX movements, though sustained adverse moves would still compress profitability.`;
+
+    const impactComment = move15Mos >= 3
+      ? `Under a typical 15% adverse rate movement, ${company} could incur losses equivalent to approximately ${move15Mos.toFixed(1)} months of net profit — a financially material outcome.`
+      : `Under a typical 15% adverse rate movement, the potential impact equates to approximately ${move15Mos.toFixed(1)} months of net profit.`;
+
+    execSummary = `${impactComment} ${ccyConcentration} ${marginComment}`;
+  }
+
+  // ── 2. KEY RISK DRIVERS ──
+  const drivers = [];
+
+  if(!allUSD){
+    // Concentration
+    if(top1Pct >= 60){
+      drivers.push(`High concentration in a single currency — ${top1.displayCcy || top1.ccy} accounts for ${top1Pct}% of total FX exposure, creating a single point of sensitivity.`);
+    } else if(top1Pct >= 40 && top2Pct >= 25){
+      drivers.push(`Dual-currency concentration — ${top1.displayCcy || top1.ccy} (${top1Pct}%) and ${top2 ? (top2.displayCcy || top2.ccy) : ''} (${top2Pct}%) together represent the majority of FX exposure.`);
+    }
+
+    // High-volatility currencies
+    if(highVolExposed.length > 0){
+      const hvNames = highVolExposed.map(c => c.displayCcy || c.ccy).slice(0,2).join(' and ');
+      drivers.push(`Exposure to ${hvNames}, ${highVolExposed.length === 1 ? 'a currency' : 'currencies'} with historically elevated volatility — annual swings of 9–12% are not uncommon.`);
+    }
+
+    // Thin margin
+    if(margin <= 0.08){
+      drivers.push(`Thin profit margin (${marginPct}%) amplifies the impact of FX movements — a rate shift that might be marginal for a higher-margin business becomes material here.`);
+    }
+
+    // High exposure vs revenue
+    if(fxVsRev >= 30){
+      drivers.push(`Foreign currency payments represent ${Math.round(fxVsRev)}% of annual revenue — a significant portion of the cost base is subject to exchange rate variability.`);
+    } else if(fxVsRev >= 15){
+      drivers.push(`Foreign currency spend represents approximately ${Math.round(fxVsRev)}% of revenue, meaning rate movements directly affect the cost base.`);
+    }
+
+    // Frequent invoicing
+    const hasFrequent = nonUSD.some(c => c.freq === 'monthly' || c.freq === 'weekly');
+    if(hasFrequent){
+      drivers.push(`Frequent payment cycles (monthly or more) mean the business is repeatedly exposed to spot rate fluctuations with limited time to react.`);
+    }
+
+    // Foreign loan
+    if(hasLoan && loanAmtOMR > 50000){
+      drivers.push(`A foreign currency loan adds interest rate and FX exposure — a 2% rate rise would increase annual debt costs by ${omr(loanAmtOMR * 0.02)}.`);
+    }
+
+    // Commodity
+    if(hasCommodity && CGOODS[industry]){
+      drivers.push(`Industry-specific commodity exposure (${CGOODS[industry]}) adds a further layer of cost volatility linked to global price movements.`);
+    }
+  }
+
+  // ── 3. WHAT THIS MEANS FOR YOUR BUSINESS ──
+  let businessMeaning = '';
+  if(allUSD){
+    businessMeaning = `For ${company}, USD-denominated costs are effectively fixed in OMR terms due to the peg. The primary financial risk exposure lies elsewhere — in commodity prices, interest rates, or any non-USD invoices not captured in this assessment. Regular review is advisable as the business grows.`;
+  } else if(riskPct > 8){
+    businessMeaning = `Without a hedging programme in place, ${company}'s cost base is directly exposed to currency markets it cannot control. A sustained adverse move — the kind seen in 2022 or 2015 — could compress margins for an entire quarter or more. Hedging does not eliminate uncertainty, but it converts unpredictable FX costs into a known, fixed cost that can be planned around.`;
+  } else if(riskPct > 4){
+    businessMeaning = `The current exposure creates meaningful cost unpredictability. While not critical, unmanaged FX movements can turn a profitable quarter into a difficult one — particularly when combined with other cost pressures. A simple forward hedging programme can remove this variable from financial planning with no upfront cost.`;
+  } else {
+    businessMeaning = `At current scale, FX exposure is manageable but not negligible. As the business grows and foreign currency spend increases, this exposure will scale proportionally. Establishing a hedging discipline now — before the numbers are larger — is lower-cost and lower-risk than reacting later.`;
+  }
+
+  // Date
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+
+  // ── Build the PDF shell HTML ──
+  const shell = document.getElementById('pdf-shell');
+  shell.innerHTML = `
+    <div class="pdf-cover">
+      <div class="pdf-cover-left">
+        <div class="pdf-cover-logo">Know Your FX Exposure</div>
+        <div class="pdf-cover-tagline">SME FX Risk Assessment · Confidential</div>
+      </div>
+      <div class="pdf-cover-right">
+        <div class="pdf-cover-company">${company}</div>
+        <div class="pdf-cover-meta">
+          ${name ? name+'<br>' : ''}
+          ${city ? city+'<br>' : ''}
+          ${dateStr}
+        </div>
+      </div>
+    </div>
+    <div class="pdf-accent"></div>
+
+    <div class="pdf-body">
+
+      <!-- SUBHEADLINE -->
+      <div class="pdf-subheadline">${subheadline}</div>
+
+      <!-- RISK ASSESSMENT BANNER -->
+      <div class="pdf-sec">Risk Assessment</div>
+      <div class="pdf-headline-box pdf-no-break">
+        <h2>${headline}</h2>
+        <p>${sub}</p>
+      </div>
+
+      <div class="pdf-metrics">
+        ${metrics.map(m=>`
+          <div class="pdf-metric ${m.cls}">
+            <div class="pdf-m-lbl">${m.lbl}</div>
+            <div class="pdf-m-val">${m.val}</div>
+            <div class="pdf-m-sub">${m.sub}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="pdf-risk-bar-wrap pdf-no-break">
+        <div class="pdf-risk-bar-hdr">
+          <span>Financial risk relative to annual revenue</span>
+          <strong>${riskPctLbl}</strong>
+        </div>
+        <div class="pdf-risk-track">
+          <div class="pdf-risk-fill" style="width:${barW};background:${barColor};"></div>
+        </div>
+      </div>
+
+      <div class="pdf-verdict ${vCls} pdf-no-break">
+        <div class="pdf-verdict-title">${vTitle}</div>
+        <div class="pdf-verdict-text">${vText}</div>
+      </div>
+
+      <!-- EXECUTIVE SUMMARY -->
+      <div class="pdf-sec">Executive Summary</div>
+      <div class="pdf-insight-box pdf-no-break">
+        <p>${execSummary}</p>
+      </div>
+
+      <!-- KEY RISK DRIVERS -->
+      ${drivers.length > 0 ? `
+      <div class="pdf-sec">Key Risk Drivers</div>
+      <div class="pdf-drivers pdf-no-break">
+        ${drivers.map(d=>`<div class="pdf-driver-item"><span class="pdf-driver-dot"></span><span>${d}</span></div>`).join('')}
+      </div>` : ''}
+
+      <!-- WHAT THIS MEANS -->
+      <div class="pdf-sec">What This Means for Your Business</div>
+      <div class="pdf-insight-box pdf-no-break">
+        <p>${businessMeaning}</p>
+      </div>
+
+      <!-- RATE SCENARIOS -->
+      ${scenarioHTML ? `<div class="pdf-sec">Rate Scenarios</div>${scenarioHTML}` : ''}
+
+      <!-- RECOMMENDED ACTIONS -->
+      <div class="pdf-sec">Recommended Actions</div>
+      ${directives.map(d=>`
+        <div class="pdf-directive ${d.cls} pdf-no-break">
+          <div class="pdf-dir-head">${d.head.replace(/dir-tag/g,'pdf-dir-tag')}</div>
+          <div class="pdf-dir-body">${d.body}</div>
+        </div>`).join('')}
+
+    </div>
+
+    <div class="pdf-footer">
+      <div class="pdf-footer-left">
+        <strong>Disclaimer:</strong> This report is for indicative purposes only and does not constitute financial advice. All figures are based on inputs provided and publicly available reference rates. Executable hedge pricing requires confirmation from your bank's treasury team.
+        <br>Developed by @anush.xx
+      </div>
+      <div class="pdf-footer-right">Know Your FX Exposure<br>${dateStr}</div>
+    </div>
+  `;
+
+  const orig = document.title;
+  document.title = `FX Risk Assessment — ${company} — ${dateStr}`;
+  window.print();
+  document.title = orig;
+}
+
+/* ── INIT ──────────────────────────────────────── */
+addCurrencyRow('EUR', '120000', true);
+update();
+
+/* ── LIVE FX RATES INTEGRATION ───────────────── */
+// LIVE FX RATES INTEGRATION
+const FALLBACK_RATES = {
+  // Apr 29 2026 mid-market rates (USD-based, as returned by open.er-api.com)
+  USD: 1,
+  EUR: 0.8513,    // EUR/USD 1.1749 → 1/1.1749
+  GBP: 0.7399,    // GBP/USD 1.3516 → 1/1.3516 (ECB GBP/EUR 0.8658, EUR/USD 1.1749)
+  AUD: 1.3949,    // AUD/USD 0.7168 → 1/0.7168
+  NZD: 1.5194,    // NZD/USD 0.6581 → 1/0.6581
+  CAD: 1.2191,    // USD/CAD Apr 29
+  CHF: 0.7027,    // USD/CHF Apr 29 (CHF very strong)
+  SGD: 1.1490,    // USD/SGD Apr 29
+  HKD: 7.8310,    // USD/HKD pegged band
+  DKK: 6.3610,    // USD/DKK (EUR/DKK 7.4726 / EUR/USD 1.1749)
+  NOK: 9.5000,    // USD/NOK Apr 29
+  SEK: 9.1780,    // USD/SEK Apr 29
+  JPY: 160.00,    // USD/JPY Apr 29 (yen broke 160)
+  CNY: 7.2800,    // USD/CNY Apr 29
+  INR: 84.450,    // USD/INR Apr 29
+  PKR: 279.00,    // USD/PKR Apr 29
+  BDT: 110.00,    // USD/BDT Apr 29
+  LKR: 300.00,    // USD/LKR Apr 29
+  PHP: 60.750,    // USD/PHP Apr 29 (BSP reference)
+  THB: 31.760,    // USD/THB Apr 29
+  EGP: 50.500,    // USD/EGP Apr 29
+  ZAR: 16.100,    // USD/ZAR Apr 29
+  AED: 3.6725,    // fixed peg
+  SAR: 3.7500,    // fixed peg
+  QAR: 3.6400,    // fixed peg
+  BHD: 0.37600,   // fixed peg (1/2.6596)
+  KWD: 0.30740,   // managed float (1/3.2530)
+  JOD: 0.70900,   // fixed peg (1/1.4104)
+  OMR: 0.38450,   // fixed peg
+};
+
+async function fetchLiveRates() {
+  const CACHE_KEY = 'smeFxReferenceRates_v1';
+  const statusEl = document.getElementById('liveRatesStatus');
+  const CACHE_MAX_AGE_DAYS = 30; // Keep older snapshots usable, but visibly warn.
+
+  const setStatus = (message, fresh=false) => {
+    if (!statusEl) return;
+    statusEl.textContent = message;
+    statusEl.className = fresh ? 'spot-rate-sub has-value' : 'spot-rate-sub';
+  };
+  const validPayload = (payload) => payload && payload.rates &&
+    typeof payload.rates === 'object' && Object.keys(payload.rates).length > 1;
+  const saveCache = (payload) => {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        rates: payload.rates,
+        date: payload.date || '',
+        fetchedAt: payload.fetchedAt || new Date().toISOString(),
+        source: payload.source || 'Online reference provider'
+      }));
+    } catch (e) { console.warn('Could not save FX rates locally:', e); }
+  };
+  const usePayload = (payload, label, isFresh) => {
+    LIVE_RATES = { USD: 1, ...payload.rates };
+    RATE_DATE = payload.date || 'Date unavailable';
+    applyLiveRatesToModel();
+    LIVE_RATES_READY = true;
+    update();
+    applyDefaultRateSide();
+    const fetched = payload.fetchedAt ? new Date(payload.fetchedAt) : null;
+    const validFetched = fetched && !Number.isNaN(fetched.getTime());
+    const ageDays = validFetched
+      ? Math.floor((Date.now() - fetched.getTime()) / 86400000) : null;
+    const ageText = ageDays === null ? '' : ` · downloaded ${ageDays} day(s) ago`;
+    const loadDate = validFetched
+      ? `${fetched.getFullYear()}-${String(fetched.getMonth() + 1).padStart(2, '0')}-${String(fetched.getDate()).padStart(2, '0')}`
+      : 'date unavailable';
+    if (isFresh) {
+      setStatus(`Online reference rates loaded (${loadDate})`, true);
+    } else {
+      setStatus(`${label}: reference rates dated ${RATE_DATE}${ageText}`, false);
+    }
+  };
+
+  setStatus('Checking saved and online reference rates…');
+
+  // 1) Load the last successful browser snapshot immediately, so the tool works offline.
+  let cached = null;
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (validPayload(parsed)) cached = parsed;
+    }
+  } catch (e) { console.warn('Could not read saved FX rates:', e); }
+
+  // 2) Try the Cloudflare Worker endpoint first. It is refreshed by a scheduled Cron Trigger.
+  const endpoints = [
+    {
+      url: '/api/rates',
+      source: 'Cloudflare scheduled reference rates',
+      parse: data => {
+        if (!validPayload(data)) throw new Error('Invalid Cloudflare rates response');
+        return { rates: data.rates, date: data.date, fetchedAt: data.fetchedAt, source: data.source || 'Cloudflare' };
+      }
+    },
+    {
+      url: 'https://open.er-api.com/v6/latest/USD',
+      source: 'Open ER API',
+      parse: data => {
+        if (!data || data.result !== 'success' || !data.rates) throw new Error('Invalid response');
+        const parsedDate = data.time_last_update_utc ? new Date(data.time_last_update_utc) : null;
+        return { rates: { USD: 1, ...data.rates }, date: parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toISOString().slice(0,10) : '', source: 'Open ER API', fetchedAt: new Date().toISOString() };
+      }
+    },
+    {
+      url: 'https://api.frankfurter.dev/v1/latest?base=USD',
+      source: 'Frankfurter',
+      parse: data => {
+        if (!data || !data.rates || !data.date) throw new Error('Invalid Frankfurter response');
+        return { rates: { USD: 1, ...data.rates }, date: data.date, source: 'Frankfurter', fetchedAt: new Date().toISOString() };
+      }
+    },
+    {
+      url: 'https://api.exchangerate-api.com/v4/latest/USD',
+      source: 'ExchangeRate-API',
+      parse: data => {
+        if (!data || !data.rates) throw new Error('Invalid response');
+        return { rates: { USD: 1, ...data.rates }, date: data.date || '', source: 'ExchangeRate-API', fetchedAt: new Date().toISOString() };
+      }
+    }
+  ];
+
+  for (const endpoint of endpoints) {
+    try {
+      const res = await fetch(endpoint.url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = endpoint.parse(await res.json());
+      if (!payload.fetchedAt) payload.fetchedAt = new Date().toISOString();
+      if (!payload.source) payload.source = endpoint.source;
+      saveCache(payload);
+      usePayload(payload, `Online rates via ${payload.source}`, true);
+      console.log('FX rates loaded:', endpoint.url, payload.date);
+      return;
+    } catch (e) {
+      console.warn('FX source unavailable; trying next:', endpoint.url, e.message);
+    }
+  }
+
+  // 3) Offline fallback: use the last successfully downloaded snapshot from this browser.
+  if (cached) {
+    const fetched = cached.fetchedAt ? new Date(cached.fetchedAt) : null;
+    const ageDays = fetched && !Number.isNaN(fetched.getTime())
+      ? Math.floor((Date.now() - fetched.getTime()) / 86400000) : null;
+    usePayload(cached, 'Offline — using this device’s saved rates', false);
+    if (ageDays !== null && ageDays > CACHE_MAX_AGE_DAYS) {
+      setStatus(`WARNING: saved reference rates are ${ageDays} days old (dated ${cached.date || 'unknown'}). Reconnect to refresh.`, false);
+    }
+    console.warn('Using locally cached FX rates because all online sources failed.');
+    return;
+  }
+
+  // 4) Last resort: original embedded fallback table.
+  LIVE_RATES = FALLBACK_RATES;
+  RATE_DATE = 'Fallback reference rates (dated 29 Apr 2026)';
+  applyLiveRatesToModel();
+  LIVE_RATES_READY = true;
+  update();
+  applyDefaultRateSide();
+  setStatus('OFFLINE: no saved rates on this device. Using embedded fallback rates dated 29 Apr 2026. Reconnect to download current reference rates.', false);
+  console.warn('No online or locally cached FX rates. Embedded fallback rates are active.');
+}
+
+function applyLiveRatesToModel() {
+  if (!LIVE_RATES) return;
+  const rate = (ccy) => {
+    const value = Number(LIVE_RATES[ccy]);
+    return Number.isFinite(value) && value > 0 ? value : null;
+  };
+
+  // USD is pegged to OMR; keep the fixed peg as the conversion anchor.
+  CCY_INFO.USD.default = USDOMR;
+  CCY_INFO.USD.toOMR = () => USDOMR;
+
+  // Currencies quoted directly as OMR per one unit of foreign currency.
+  ['EUR','GBP','AUD','NZD','CAD','CHF','SGD','HKD','DKK','NOK','SEK','JPY'].forEach(ccy => {
+    const usdPerUnit = rate(ccy); // API quote: units of currency per USD
+    if (!usdPerUnit || !CCY_INFO[ccy]) return;
+    CCY_INFO[ccy].default = USDOMR / usdPerUnit;
+    CCY_INFO[ccy].toOMR = value => value;
+  });
+
+  // USD/XXX quotes: number of foreign currency units per USD.
+  ['CNY','INR','PKR','BDT','LKR','PHP','THB','EGP','ZAR','AED','SAR','QAR'].forEach(ccy => {
+    const unitsPerUSD = rate(ccy);
+    if (!unitsPerUSD || !CCY_INFO[ccy]) return;
+    CCY_INFO[ccy].default = unitsPerUSD;
+    CCY_INFO[ccy].toOMR = value => USDOMR / value;
+  });
+
+  // XXX/USD currencies (BHD, KWD, JOD): store USD per one unit of foreign currency.
+  ['BHD','KWD','JOD'].forEach(ccy => {
+    const unitsPerUSD = rate(ccy);
+    if (!unitsPerUSD || !CCY_INFO[ccy]) return;
+    CCY_INFO[ccy].default = 1 / unitsPerUSD;
+    CCY_INFO[ccy].toOMR = value => value * USDOMR;
+  });
+
+  // Keep the legacy lookup object in sync for any older code that may reference it.
+  Object.keys(CCY_INFO).forEach(ccy => {
+    DEFAULT_RATES[ccy] = CCY_INFO[ccy].toOMR(CCY_INFO[ccy].default);
+  });
+}
+
+
+</script>
+<!-- PDF SHELL (hidden on screen, shown when printing) -->
+<div id="pdf-shell" style="display:none;"></div>
+<style> @media screen { #pdf-shell { display: none !important; } } </style>
+
+<!-- PDF STICKY BAR -->
+<div style="position:sticky;bottom:0;z-index:200;background:var(--white);border-top:2px solid var(--red-soft);padding:13px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 -4px 24px rgba(0,0,0,.10);">
+  <div style="flex:1;min-width:0;">
+    <div style="font-size:13px;color:var(--grey-dark);line-height:1.4;margin-bottom:5px;">
+      <strong id="pdf-bar-company" style="color:var(--ink);display:block;">Complete your details to download</strong>
+      <span id="pdf-bar-sub" style="font-size:12px;color:var(--grey-mid);">Fill in company name, contact name, phone and email</span>
+    </div>
+    <div style="font-size:11px;color:var(--grey-light);line-height:1.5;">
+      By downloading this report, you consent to being contacted by our partner financial institutions regarding FX risk management and treasury solutions relevant to your business. Your information will be handled in accordance with applicable data protection regulations and will not be shared with third parties outside of this purpose.
+    </div>
+  </div>
+  <button id="pdfBtn" onclick="downloadPDF()" disabled
+    style="flex-shrink:0;display:flex;align-items:center;gap:8px;background:#ccc;color:white;border:none;border-radius:var(--r);padding:12px 24px;font-size:14px;font-weight:600;font-family:var(--font-body);cursor:not-allowed;white-space:nowrap;">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M8 2v8M5 7l3 3 3-3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M2 11v1.5A1.5 1.5 0 003.5 14h9a1.5 1.5 0 001.5-1.5V11" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    Download PDF summary
+  </button>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script>
+(function(){
+  emailjs.init("nbOi-wXz18uIJEyYQ");
+})();
+
+function sendLead(){
+  emailjs.send("service_nush19","template_SMEFX",{
+    company: document.getElementById('ci-company').value,
+    name: document.getElementById('ci-name').value,
+    phone: document.getElementById('ci-phone').value,
+    email: document.getElementById('ci-email').value,
+    city: document.getElementById('ci-city').value
+  }).then(function(){
+    console.log("Lead sent");
+  }, function(error){
+    console.error("EmailJS error", error);
+  });
+}
+fetchLiveRates();
+</script>
+
+
+<!-- SAFE VERSION RESTORED: no engine changes -->
+
+</body>
+</html>
